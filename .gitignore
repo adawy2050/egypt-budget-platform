@@ -1,0 +1,10 @@
+# Large digitised data never enters git
+*.sqlite
+*.parquet
+*.xlsx
+egypt_budget_master.*
+inventory.csv
+manifest.csv
+raw/
+__pycache__/
+.pytest_cache/

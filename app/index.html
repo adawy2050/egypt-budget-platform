@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة موازنة مصر طويلة المدى</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#16202a}
+header{background:#0b3d5c;color:#fff;padding:18px 24px}header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:10px;padding:16px;margin:14px 0;box-shadow:0 1px 4px #0002}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:13px;display:block;margin-bottom:4px;color:#445}
+select,input{padding:7px;border:1px solid #bcc;border-radius:6px;background:#fff}
+canvas{width:100%;height:340px}
+.note{font-size:13px;color:#555;line-height:1.7}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7ec;padding:5px;text-align:right}
+.legend span{display:inline-block;margin-inline-end:14px;font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+</style></head><body>
+<header><h1>منصة موازنة مصر طويلة المدى</h1>
+<p>تحليل تفاعلي للموازنة العامة والمحافظات — بيانات مرقمنة من مصادر رسمية، محلياً بالكامل.</p></header>
+<main>
+<section class="card"><h2>المالية العامة طويلة المدى</h2>
+<div class="controls">
+<div><label>الحالة</label><select id="status"></select></div>
+<div><label>النطاق</label><select id="scope"></select></div>
+<div><label>من سنة</label><input id="y0" type="number" value="1969" style="width:80px"></div>
+<div><label>إلى سنة</label><input id="y1" type="number" value="2026" style="width:80px"></div>
+<div><label>المقياس</label><select id="scale"><option value="log">لوغاريتمي</option><option value="lin">خطي</option></select></div>
+</div>
+<div class="legend" id="legend"></div><canvas id="core"></canvas>
+<p class="note" id="coreNote"></p></section>
+
+<section class="card"><h2>المحافظات: الناتج والاستثمارات</h2>
+<div class="controls">
+<div><label>المحافظة</label><select id="gov"></select></div>
+<div><label>المؤشر</label><select id="govMetric">
+<option value="gdp">الناتج المحلي للمحافظة</option>
+<option value="inv">الاستثمارات الحكومية (إجمالي)</option></select></div>
+</div>
+<canvas id="govChart"></canvas><p class="note" id="govNote"></p>
+<h3 id="actTitle"></h3><div id="actTable"></div></section>
+
+<section class="card"><h2>المصدر والتغطية والتحذيرات</h2>
+<p class="note">المصادر الرسمية أولاً: وزارة المالية وbudget.gov.eg، قوانين الربط بالجريدة الرسمية،
+النشرة المالية الشهرية، وزارة التخطيط لبيانات المحافظات. كل قيمة في الملف الرئيسي موثقة بوثيقتها ورابطها وفحص مجاميعها.
+الموازنة المعتمدة ≠ الفعلي الأولي ≠ الحساب الختامي، وقطاع الموازنة ≠ الحكومة العامة — لا تخلطهما في قراءة واحدة.
+كسر تصنيف كبير في 2005/06 (قانون 87 لسنة 2005): أبواب المصروفات من 4 إلى 8، فمقارنة ما قبلها بما بعدها محدودة.
+ناتج المحافظات منشور رسمياً 2012/13–2020/21 فقط، وقناة السويس محسوبة وطنياً غير موزعة على محافظة.
+الاستثمارات: خطة معتمدة ≠ منفذ فعلياً، وحياة كريمة وقروض البنك الزراعي موسومة منفصلة في البيانات الأصلية.
+الملف الرئيسي الكامل (~1.67 مليون صف، 1905–2026/27) لا يدخل المتصفح ولا Git؛ المنصة تحمل تجميعات فقط.</p></section>
+</main>
+<script>
+const COLORS=["#0b6e99","#c0392b","#1e8449","#7d3c98","#b7950b","#616a6b"];
+const STATUS_AR={approved_budget:"موازنة معتمدة",final_actual:"حساب ختامي",preliminary_actual:"فعلي أولي",
+actual_unspecified:"فعلي (غير محدد)",revised_budget:"موازنة معدلة",draft_budget:"مشروع موازنة",plan_allocation:"خطة استثمار"};
+const SCOPE_AR={budget_sector:"قطاع الموازنة",general_government:"الحكومة العامة",central_government:"الحكومة المركزية"};
+const HEAD=["TOT_REV","TOT_EXP","CASH_DEFICIT","OVERALL_DEFICIT","TAX_REV","EXP_INTEREST"];
+let D;
+function fmt(v){return v>=1e6?(v/1e6).toFixed(2)+" ترليون":v>=1e3?(v/1e3).toFixed(1)+" مليار":v.toFixed(0)+" مليون";}
+function draw(cv,series,log){
+ const c=cv.getContext("2d"),W=cv.width=cv.offsetWidth*2,H=cv.height=680;
+ c.clearRect(0,0,W,H);const pts=series.flatMap(s=>s.pts);if(!pts.length){c.font="28px sans-serif";c.fillText("لا بيانات لهذا الاختيار",40,60);return;}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>log?Math.log10(Math.max(p[1],.01)):p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=(y1-y0)*.08||1;
+ const X=x=>70+(x-x0)/((x1-x0)||1)*(W-110),Y=y=>H-60-(y-(y0-pad))/((y1-y0+2*pad)||1)*(H-110);
+ c.strokeStyle="#dde3e8";c.fillStyle="#667";c.font="22px sans-serif";
+ for(let i=0;i<=4;i++){const y=y0+(y1-y0)*i/4;c.beginPath();c.moveTo(70,Y(y));c.lineTo(W-40,Y(y));c.stroke();
+  c.fillText(log?fmt(Math.pow(10,y)):fmt(y),W-260,Y(y)-6);}
+ for(let x=Math.ceil(x0/10)*10;x<=x1;x+=10)c.fillText(x,X(x)-18,H-22);
+ series.forEach((s,i)=>{c.strokeStyle=COLORS[i%6];c.lineWidth=3.4;c.beginPath();
+  s.pts.forEach((p,j)=>{const px=X(p[0]),py=Y(log?Math.log10(Math.max(p[1],.01)):p[1]);j?c.lineTo(px,py):c.moveTo(px,py);});c.stroke();});
+}
+function coreSeries(){
+ const st=status.value,sc=scope.value,a=+y0.value,b=+y1.value;
+ return HEAD.map(k=>({name:(D.labels[k]||{}).ar||k,
+  pts:(D.core[`${st}|${sc}|${k}`]||[]).filter(p=>p[0]>=a&&p[0]<=b&&p[1]>0)}))
+  .filter(s=>s.pts.length>1);
+}
+function renderCore(){const s=coreSeries();
+ legend.innerHTML=s.map((x,i)=>`<span><i class="sw" style="background:${COLORS[i%6]}"></i>${x.name} (${x.pts.length} سنة)</span>`).join("");
+ draw(document.getElementById("core"),s,scale.value==="log");
+ coreNote.textContent=`${STATUS_AR[status.value]||status.value} — ${SCOPE_AR[scope.value]||scope.value}. القيم بالمليون جنيه كما نشرت، بلا تعديل تضخم. كسر تصنيف 2005/06 قائم.`;}
+function renderGov(){const g=gov.value,m=govMetric.value;let pts=[],note="";
+ if(m==="gdp"){pts=(D.gdp[g]||[]).map(p=>[p[0],p[1]]);note="ناتج المحافظة بالأسعار الجارية، منشور 2012/13–2020/21 فقط.";}
+ else{pts=(D.investments[g]||[]).map(p=>[p[0],p[1]]);
+  note="إجمالي الاستثمارات الحكومية بالمليون جنيه؛ الحالات في البيانات: "+[...new Set((D.investments[g]||[]).map(p=>STATUS_AR[p[2]]||p[2]))].join("، ")+".";}
+ draw(document.getElementById("govChart"),[{name:g,pts}],false);govNote.textContent=note;
+ const act=D.gdp_activity_latest[g]||{},rows=Object.entries(act).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ actTitle.textContent=`أكبر أنشطة الناتج ${D.gdp_latest_year}/${D.gdp_latest_year+1} — ${D.governorates_ar[g]||g}`;
+ actTable.innerHTML="<table><tr><th>النشاط</th><th>مليون جنيه</th></tr>"+
+  rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join("")+"</table>";}
+fetch("../data/platform.json").then(r=>r.json()).then(d=>{D=d;
+ const sts=[...new Set(Object.keys(d.core).map(k=>k.split("|")[0]))];
+ const scs=[...new Set(Object.keys(d.core).map(k=>k.split("|")[1]))];
+ status.innerHTML=sts.map(s=>`<option value="${s}">${STATUS_AR[s]||s}</option>`).join("");
+ scope.innerHTML=scs.map(s=>`<option value="${s}">${SCOPE_AR[s]||s}</option>`).join("");
+ const govs=[...new Set([...Object.keys(d.gdp),...Object.keys(d.investments)])].sort();
+ gov.innerHTML=govs.map(g=>`<option value="${g}">${d.governorates_ar[g]||g}</option>`).join("");
+ [status,scope,y0,y1,scale].forEach(e=>e.onchange=renderCore);
+ [gov,govMetric].forEach(e=>e.onchange=renderGov);
+ renderCore();renderGov();});
+</script></body></html>
