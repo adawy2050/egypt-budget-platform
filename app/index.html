@@ -26,6 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <div><label>النطاق</label><select id="scope"></select></div>
 <div><label>من سنة</label><input id="y0" type="number" value="1969" style="width:80px"></div>
 <div><label>إلى سنة</label><input id="y1" type="number" value="2026" style="width:80px"></div>
+<div><label>العملة</label><select class="currency">
+<option value="egp">جنيه مصري (كما نُشر)</option>
+<option value="usd_real" selected>دولار حقيقي — دولارات 2024 الثابتة (معدل بالتضخم)</option>
+<option value="usd_nominal">دولار اسمي بسعر نفس السنة</option></select></div>
 <div><label>المقياس</label><select id="scale"><option value="log">لوغاريتمي</option><option value="lin">خطي</option></select></div>
 </div>
 <div class="legend" id="legend"></div><canvas id="core"></canvas>
@@ -37,6 +41,10 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <div><label>المؤشر</label><select id="govMetric">
 <option value="gdp">الناتج المحلي للمحافظة</option>
 <option value="inv">الاستثمارات الحكومية (إجمالي)</option></select></div>
+<div><label>العملة</label><select class="currency">
+<option value="egp">جنيه مصري (كما نُشر)</option>
+<option value="usd_real" selected>دولار حقيقي — دولارات 2024 الثابتة (معدل بالتضخم)</option>
+<option value="usd_nominal">دولار اسمي بسعر نفس السنة</option></select></div>
 </div>
 <canvas id="govChart"></canvas><p class="note" id="govNote"></p>
 <h3 id="actTitle"></h3><div id="actTable"></div></section>
@@ -48,7 +56,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 كسر تصنيف كبير في 2005/06 (قانون 87 لسنة 2005): أبواب المصروفات من 4 إلى 8، فمقارنة ما قبلها بما بعدها محدودة.
 ناتج المحافظات منشور رسمياً 2012/13–2020/21 فقط، وقناة السويس محسوبة وطنياً غير موزعة على محافظة.
 الاستثمارات: خطة معتمدة ≠ منفذ فعلياً، وحياة كريمة وقروض البنك الزراعي موسومة منفصلة في البيانات الأصلية.
-الملف الرئيسي الكامل (~1.67 مليون صف، 1905–2026/27) لا يدخل المتصفح ولا Git؛ المنصة تحمل تجميعات فقط.</p></section>
+الملف الرئيسي الكامل (~1.67 مليون صف، 1905–2026/27) لا يدخل المتصفح ولا Git؛ المنصة تحمل تجميعات فقط.
+<br><b>التحويل للدولار:</b> الخيار الأساسي دولار حقيقي بدولارات 2024 الثابتة: تُحوَّل قيمة كل سنة بسعر الصرف
+الرسمي المتوسط لتلك السنة نفسها (البنك الدولي PA.NUS.FCRF، مصدره صندوق النقد)، ثم تُعدَّل بتضخم مؤشر أسعار
+المستهلك الأمريكي (البنك الدولي FP.CPI.TOTL) إلى 2024. الخيار الاسمي بسعر نفس السنة فقط بلا تعديل تضخم.
+سنة البيانات هي سنة بداية السنة المالية (يوليو–يونيو)، فيُستخدم سعر سنتها الميلادية الأولى.
+سعر الصرف متاح 1960–2025 ومؤشر الأسعار الأمريكي 1960–2024؛ ما لا سعر أو مؤشر له (مثل 2025 في الحقيقي
+و2026/27 في الاثنين) يُحذف من الرسم ويُعلن، ولا يُقدَّر أبداً. الدولار الحقيقي للمقارنة عبر الزمن،
+وليس قيمة سوقية ولا يعكس القوة الشرائية داخل مصر.</p></section>
 </main>
 <script>
 const COLORS=["#0b6e99","#c0392b","#1e8449","#7d3c98","#b7950b","#616a6b"];
@@ -56,8 +71,21 @@ const STATUS_AR={approved_budget:"موازنة معتمدة",final_actual:"حس�
 actual_unspecified:"فعلي (غير محدد)",revised_budget:"موازنة معدلة",draft_budget:"مشروع موازنة",plan_allocation:"خطة استثمار"};
 const SCOPE_AR={budget_sector:"قطاع الموازنة",general_government:"الحكومة العامة",central_government:"الحكومة المركزية"};
 const HEAD=["TOT_REV","TOT_EXP","CASH_DEFICIT","OVERALL_DEFICIT","TAX_REV","EXP_INTEREST"];
-let D;
-function fmt(v){return v>=1e6?(v/1e6).toFixed(2)+" ترليون":v>=1e3?(v/1e3).toFixed(1)+" مليار":v.toFixed(0)+" مليون";}
+let D, CUR="usd_real";
+const CUR_AR={egp:"مليون جنيه كما نُشر، بلا تعديل تضخم",
+ usd_real:"مليون دولار حقيقي بدولارات 2024 الثابتة: تحويل بسعر الصرف الرسمي لنفس السنة ثم تعديل بتضخم مؤشر أسعار المستهلك الأمريكي إلى 2024",
+ usd_nominal:"مليون دولار اسمي بسعر الصرف الرسمي لنفس السنة، بلا تعديل تضخم"};
+function convVal(year,egpMillion){
+ if(CUR==="egp")return egpMillion;
+ const fx=D.usd.fx_egp_per_usd[year]; if(!fx)return null;
+ if(CUR==="usd_nominal")return egpMillion/fx;
+ const cpi=D.usd.us_cpi[year]; if(!cpi)return null;
+ return egpMillion/fx*D.usd.us_cpi[D.usd.base_year]/cpi;}
+function convPts(pts){return pts.map(p=>[p[0],convVal(p[0],p[1])]).filter(p=>p[1]!==null&&p[1]>0);}
+function unitAr(){return CUR==="egp"?"جنيه":CUR==="usd_real"?"دولار 2024":"دولار";}
+function fmt(v){const u=unitAr();
+ return v>=1e6?(v/1e6).toFixed(2)+" ترليون "+u:v>=1e3?(v/1e3).toFixed(1)+" مليار "+u:
+ v>=1?v.toFixed(0)+" مليون "+u:(v*1000).toFixed(0)+" ألف "+u;}
 function draw(cv,series,log){
  const c=cv.getContext("2d"),W=cv.width=cv.offsetWidth*2,H=cv.height=680;
  c.clearRect(0,0,W,H);const pts=series.flatMap(s=>s.pts);if(!pts.length){c.font="28px sans-serif";c.fillText("لا بيانات لهذا الاختيار",40,60);return;}
@@ -74,22 +102,24 @@ function draw(cv,series,log){
 function coreSeries(){
  const st=status.value,sc=scope.value,a=+y0.value,b=+y1.value;
  return HEAD.map(k=>({name:(D.labels[k]||{}).ar||k,
-  pts:(D.core[`${st}|${sc}|${k}`]||[]).filter(p=>p[0]>=a&&p[0]<=b&&p[1]>0)}))
+  pts:convPts((D.core[`${st}|${sc}|${k}`]||[]).filter(p=>p[0]>=a&&p[0]<=b&&p[1]>0))}))
   .filter(s=>s.pts.length>1);
 }
 function renderCore(){const s=coreSeries();
  legend.innerHTML=s.map((x,i)=>`<span><i class="sw" style="background:${COLORS[i%6]}"></i>${x.name} (${x.pts.length} سنة)</span>`).join("");
  draw(document.getElementById("core"),s,scale.value==="log");
- coreNote.textContent=`${STATUS_AR[status.value]||status.value} — ${SCOPE_AR[scope.value]||scope.value}. القيم بالمليون جنيه كما نشرت، بلا تعديل تضخم. كسر تصنيف 2005/06 قائم.`;}
+ coreNote.textContent=`${STATUS_AR[status.value]||status.value} — ${SCOPE_AR[scope.value]||scope.value}. القيم بـ${CUR_AR[CUR]}. كسر تصنيف 2005/06 قائم.`+
+ (CUR==="egp"?"":" السنوات بلا سعر صرف أو مؤشر أسعار منشور محذوفة ومعلنة، لا مقدرة.");}
 function renderGov(){const g=gov.value,m=govMetric.value;let pts=[],note="";
- if(m==="gdp"){pts=(D.gdp[g]||[]).map(p=>[p[0],p[1]]);note="ناتج المحافظة بالأسعار الجارية، منشور 2012/13–2020/21 فقط.";}
- else{pts=(D.investments[g]||[]).map(p=>[p[0],p[1]]);
-  note="إجمالي الاستثمارات الحكومية بالمليون جنيه؛ الحالات في البيانات: "+[...new Set((D.investments[g]||[]).map(p=>STATUS_AR[p[2]]||p[2]))].join("، ")+".";}
+ if(m==="gdp"){pts=convPts(D.gdp[g]||[]);note="ناتج المحافظة منشور 2012/13–2020/21 فقط، والقيم بـ"+CUR_AR[CUR]+".";}
+ else{pts=convPts((D.investments[g]||[]).map(p=>[p[0],p[1]]));
+  note="إجمالي الاستثمارات الحكومية بـ"+CUR_AR[CUR]+"؛ الحالات في البيانات: "+[...new Set((D.investments[g]||[]).map(p=>STATUS_AR[p[2]]||p[2]))].join("، ")+".";}
  draw(document.getElementById("govChart"),[{name:g,pts}],false);govNote.textContent=note;
  const act=D.gdp_activity_latest[g]||{},rows=Object.entries(act).sort((a,b)=>b[1]-a[1]).slice(0,10);
  actTitle.textContent=`أكبر أنشطة الناتج ${D.gdp_latest_year}/${D.gdp_latest_year+1} — ${D.governorates_ar[g]||g}`;
- actTable.innerHTML="<table><tr><th>النشاط</th><th>مليون جنيه</th></tr>"+
-  rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join("")+"</table>";}
+ actTable.innerHTML="<table><tr><th>النشاط</th><th>مليون "+unitAr()+"</th></tr>"+
+  rows.map(r=>{const v=convVal(D.gdp_latest_year,r[1]);
+   return `<tr><td>${r[0]}</td><td>${v===null?"لا سعر منشور":fmt(v)}</td></tr>`;}).join("")+"</table>";}
 fetch("../data/platform.json").then(r=>r.json()).then(d=>{D=d;
  const sts=[...new Set(Object.keys(d.core).map(k=>k.split("|")[0]))];
  const scs=[...new Set(Object.keys(d.core).map(k=>k.split("|")[1]))];
@@ -99,5 +129,9 @@ fetch("../data/platform.json").then(r=>r.json()).then(d=>{D=d;
  gov.innerHTML=govs.map(g=>`<option value="${g}">${d.governorates_ar[g]||g}</option>`).join("");
  [status,scope,y0,y1,scale].forEach(e=>e.onchange=renderCore);
  [gov,govMetric].forEach(e=>e.onchange=renderGov);
+ document.querySelectorAll(".currency").forEach(sel=>{sel.value=CUR;
+  sel.onchange=()=>{CUR=sel.value;
+   document.querySelectorAll(".currency").forEach(x=>x.value=CUR);
+   renderCore();renderGov();};});
  renderCore();renderGov();});
 </script></body></html>

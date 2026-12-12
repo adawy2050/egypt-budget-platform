@@ -54,12 +54,42 @@ with open(SRC / "governorate_investments.csv", newline="", encoding="utf-8") as 
 investments = {g: sorted([int(k.split("|")[1]), round(v, 1), k.split("|")[0]]
                          for k, v in d.items()) for g, d in sorted(inv.items())}
 
+# --- USD conversion series (in git: data/usd_conversion.csv) ---
+# fx: Egypt official exchange rate EGP/US$ period average (WB PA.NUS.FCRF);
+# cpi: US CPI 2010=100 (WB FP.CPI.TOTL). Real USD = constant 2024 dollars:
+# EGP/fx[year] * CPI[2024]/CPI[year]. Years absent from the source stay
+# absent (declared gaps, never interpolated).
+BASE_YEAR = 2024
+fx, cpi, fx_meta = {}, {}, {}
+fx_path = OUT.parent / "usd_conversion.csv"
+with open(fx_path, newline="", encoding="utf-8") as fh:
+    for r in csv.DictReader(fh):
+        y = int(r["year"])
+        if r["egp_per_usd_period_average"]:
+            fx[y] = float(r["egp_per_usd_period_average"])
+        if r["us_cpi_2010_100"]:
+            cpi[y] = float(r["us_cpi_2010_100"])
+        fx_meta = {"fx_source": r["fx_source"], "fx_indicator": r["fx_indicator"],
+                   "cpi_source": r["cpi_source"], "cpi_indicator": r["cpi_indicator"],
+                   "source_last_updated": r["source_last_updated"],
+                   "retrieved": r["retrieved"]}
+assert BASE_YEAR in cpi, "base-year US CPI missing"
+usd = {"base_year": BASE_YEAR,
+       "fx_egp_per_usd": {str(y): fx[y] for y in sorted(fx)},
+       "us_cpi": {str(y): cpi[y] for y in sorted(cpi)},
+       "fx_years": [min(fx), max(fx)], "cpi_years": [min(cpi), max(cpi)],
+       **fx_meta,
+       "convention_ar": "سنة البيانات هي سنة بداية السنة المالية؛ التحويل بسعر "
+                        "الصرف الرسمي المتوسط لتلك السنة الميلادية، والدولار الحقيقي "
+                        "معدل بتضخم مؤشر أسعار المستهلك الأمريكي إلى دولارات 2024 الثابتة."}
+
 data = {
   "meta": {"built_from": str(SRC), "core_series_keys": len(core),
            "note_ar": "الموازنة المعتمدة ≠ الفعلي ≠ الختامي؛ قطاع الموازنة ≠ الحكومة العامة؛ كسر تصنيف 2005/06."},
   "labels": labels, "core": dict(core),
   "governorates_ar": gov_ar, "gdp": gdp, "gdp_latest_year": latest,
   "gdp_activity_latest": gdp_activity_latest, "investments": investments,
+  "usd": usd,
 }
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

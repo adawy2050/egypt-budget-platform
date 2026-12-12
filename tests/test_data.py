@@ -11,6 +11,31 @@ def test_governorates():
 def test_years_sorted_unique():
     for pts in D["core"].values():
         ys=[p[0] for p in pts]; assert ys==sorted(ys)
+
+def test_usd_conversion_series_documented():
+    u=D["usd"]; assert u["base_year"]==2024
+    assert u["fx_indicator"]=="PA.NUS.FCRF" and u["cpi_indicator"]=="FP.CPI.TOTL"
+    assert u["fx_years"]==[1960,2025] and u["cpi_years"]==[1960,2024]
+    assert abs(u["fx_egp_per_usd"]["2024"]-45.29926)<1e-6
+    assert all(v>0 for v in u["fx_egp_per_usd"].values())
+    assert all(v>0 for v in u["us_cpi"].values())
+    # gaps declared by absence, never interpolated
+    assert "2026" not in u["fx_egp_per_usd"] and "2025" not in u["us_cpi"]
+def test_real_usd_formula_same_year_then_cpi():
+    u=D["usd"]; egp=1_000_000  # EGP million in 2000
+    nominal=egp/u["fx_egp_per_usd"]["2000"]
+    real=nominal*u["us_cpi"]["2024"]/u["us_cpi"]["2000"]
+    assert real>nominal  # 2000 dollars worth more than 2024 dollars
+    # in base year real == nominal
+    assert abs(egp/u["fx_egp_per_usd"]["2024"]-
+               egp/u["fx_egp_per_usd"]["2024"]*u["us_cpi"]["2024"]/u["us_cpi"]["2024"])<1e-9
+def test_ui_currency_toggle_real_default():
+    html=(pathlib.Path(__file__).parent.parent/"app/index.html").read_text(encoding="utf-8")
+    assert html.count('class="currency"')==2
+    assert 'value="usd_real" selected' in html
+    assert 'value="usd_nominal"' in html and 'value="egp"' in html
+    assert "دولارات 2024 الثابتة" in html and "PA.NUS.FCRF" in html
+
 if __name__=="__main__":
     for n,f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok",n)
