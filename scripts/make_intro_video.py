@@ -5,9 +5,8 @@ Glyph safety (author complaint 2026-12-13): Arabic text is drawn with
 Noto Kufi/Sans Arabic + raqm shaping, direction='rtl'. Numbers, percent
 signs and year ranges are drawn as separate LTR segments so bidi never
 reverses them. No decorative symbols (no bullets, arrows, Arabic percent).
-Music is an original synthesized track in hijaz mode: oud-like plucks
-(Karplus-Strong), qanun arpeggios, ney-like breathy line, doholla/riq
-percussion. No copyrighted melody.
+Music is an original synthesized shaabi-style track: maqsum rhythm,
+accordion and mizmar-like leads, handclaps, bass and qanun. No copyrighted melody.
 """
 import json, math, pathlib, subprocess, wave
 import numpy as np
@@ -15,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / "data/platform.json").read_text(encoding="utf-8"))
-W, H, FPS, DUR = 1920, 1080, 30, 32
+W, H, FPS, DUR = 1920, 1080, 30, 52
 NAVY, NAVY2, PAPER, GOLD, TEAL, RUST, INK, CREAM = (
     (16,29,51),(13,60,66),(246,241,229),(209,154,31),(14,124,123),
     (199,80,43),(23,35,59),(243,236,217))
@@ -28,7 +27,9 @@ def ar(d, x, y, t, f, fill, anchor="ra"):
     d.text((x, y), t, font=f, fill=fill, direction="rtl", language="ar", anchor=anchor)
 def ltr(d, x, y, t, f, fill, anchor="la"):
     d.text((x, y), t, font=font(FL, f.size), fill=fill, anchor=anchor)
+_BG_CACHE={}
 def bg(top, bot):
+    if (top,bot) in _BG_CACHE: return _BG_CACHE[(top,bot)].copy()
     im = Image.new("RGB", (W, H)); d = ImageDraw.Draw(im)
     for i in range(H):
         k = i / H
@@ -36,6 +37,7 @@ def bg(top, bot):
     for x in range(60, W, 90):
         for y in range(50, H, 90):
             d.ellipse([x, y, x+3, y+3], fill=tuple(min(255, c+18) for c in top))
+    _BG_CACHE[(top,bot)]=im.copy()
     return im
 def ease(k): return 1 - (1-k)**3
 def conv(y, v):
@@ -71,7 +73,7 @@ def scene_lines(t):
     im = bg(PAPER, (239,231,214)); d = ImageDraw.Draw(im)
     ar(d, W-120, 70, "المالية العامة سنة بسنة", font(FK, 76), INK)
     ar(d, W-120, 175, "دولار حقيقي بدولارات 2024، مقياس لوغاريتمي", font(FS, 38), (90,100,120))
-    year = 1969 + int(ease(min(t/4.4, 1)) * (2026-1969))
+    year = 1969 + int(ease(min(t/6.2, 1)) * (2026-1969))
     ltr(d, 120, 80, str(year), font(FK, 92), RUST)
     sets = [("المصروفات", EXP, TEAL), ("الإيرادات", REV, RUST),
             ("الضرائب", TAX, GOLD), ("الفوائد", INT, (122,74,138))]
@@ -118,31 +120,186 @@ def bars_scene(t, title, subtitle, rows, dark=True, suffix="%"):
         ltr(d, bx0-24, y+2, f"{v:.1f}{suffix}", font(FSB, 38), GOLD, anchor="ra")
     return im
 
-def scene_mix(t):
-    y = 2024
-    tot = dict(D["core"]["approved_budget|budget_sector|TOT_EXP"])[y]
-    ch = [("الفوائد","EXP_INTEREST"),("الأجور","EXP_WAGES"),("الدعم والمزايا","EXP_SUBSIDIES"),
-          ("الاستثمارات","EXP_NONFIN_ASSETS"),("السلع والخدمات","EXP_GOODS_SERVICES"),
-          ("مصروفات أخرى","EXP_OTHER")]
-    rows = [(n, dict(D["core"][f"approved_budget|budget_sector|{c}"])[y]/tot*100) for n, c in ch]
-    rows.sort(key=lambda r: -r[1])
-    return bars_scene(t, "أين يذهب المال", "حصص أبواب المصروفات من الإجمالي، موازنة معتمدة 2024", rows, dark=False)
 
+def interp_series(pairs, yf):
+    pts=sorted(pairs)
+    if yf<=pts[0][0]: return pts[0][1]
+    if yf>=pts[-1][0]: return pts[-1][1]
+    for (x0,v0),(x1,v1) in zip(pts,pts[1:]):
+        if x0<=yf<=x1:
+            k=0 if x1==x0 else (yf-x0)/(x1-x0)
+            return v0+(v1-v0)*k
+    return pts[-1][1]
+def year_label(d,x,y,yf,fill,size=64):
+    yy=int(math.floor(yf)); ar(d,x,y,"السنة المالية",font(FSB,34),fill)
+    ltr(d,x,y+48,f"{yy}/{(yy+1)%100:02d}",font(FSB,size),fill,anchor="ra")
+def animated_bars(t,title,subtitle,rows,yf,dark=True,note=None,maxv=None):
+    im=bg(NAVY,NAVY2) if dark else bg(PAPER,(239,231,214)); d=ImageDraw.Draw(im)
+    fg=CREAM if dark else INK; sub=(221,211,186) if dark else (90,100,120)
+    ar(d,W-120,58,title,font(FK,68),fg)
+    ar(d,W-120,150,subtitle,font(FS,36),sub)
+    year_label(d,300,58,yf,RUST if not dark else GOLD,58)
+    mx=maxv or max(v for _,v in rows)*1.08
+    cols=[GOLD,TEAL,RUST,(109,138,58),(122,74,138),(42,93,143),(176,58,99)]
+    for i,(name,v) in enumerate(rows):
+        y=252+i*82
+        ar(d,W-120,y,name,font(FSB,38),fg)
+        bx0,bx1=300,W-560
+        d.rounded_rectangle([bx0,y+6,bx1,y+52],12,fill=(52,66,88) if dark else (225,215,192))
+        wdt=(bx1-bx0)*max(v,0)/mx
+        if wdt>28: d.rounded_rectangle([bx1-wdt,y+6,bx1,y+52],12,fill=cols[i%len(cols)])
+        elif wdt>2: d.rectangle([bx1-wdt,y+6,bx1,y+52],fill=cols[i%len(cols)])
+        ltr(d,bx0-24,y+2,f"{v:.1f}%",font(FSB,38),GOLD if dark else RUST,anchor="ra")
+    if note: ar(d,W-120,980,note,font(FS,34),sub)
+    return im
+
+def scene_mix(t):
+    yf=2005+ease(min(t/6.4,1))*(2026-2005)
+    ch=[("الفوائد","EXP_INTEREST"),("الأجور","EXP_WAGES"),("الدعم والمزايا","EXP_SUBSIDIES"),
+        ("الاستثمارات","EXP_NONFIN_ASSETS"),("السلع والخدمات","EXP_GOODS_SERVICES"),
+        ("مصروفات أخرى","EXP_OTHER")]
+    tot=dict(D["core"]["approved_budget|budget_sector|TOT_EXP"])
+    rows=[]
+    for name,code in ch:
+        vals=dict(D["core"][f"approved_budget|budget_sector|{code}"])
+        shares=[(y,vals[y]/tot[y]*100) for y in sorted(tot) if y in vals and y>=2005]
+        rows.append((name,interp_series(shares,yf)))
+    rows.sort(key=lambda r:-r[1])
+    return animated_bars(t,"أين يذهب المال سنة بسنة",
+        "حصص أبواب المصروفات من الإجمالي، موازنة معتمدة",rows,yf,dark=False,
+        note="الفوائد تصعد حتى تصبح الباب الأكبر، والاستثمار والدعم والأجور تتحرك في المقابل",maxv=52)
+
+def gov_share_series(g):
+    nat=dict(D["gdp"]["Total Egypt (national total)"])
+    return [(y,v/nat[y]*100) for y,v in D["gdp"][g] if y in nat]
 def scene_govs(t):
-    y = 2020; nat = dict(D["gdp"]["Total Egypt (national total)"])[y]
-    rows = sorted(((D["governorates_ar"][g], dict(v)[y]/nat*100)
-                   for g, v in D["gdp"].items() if not g.startswith("Total")),
-                  key=lambda r: -r[1])[:9]
-    return bars_scene(t, "المحافظات والناتج والاستثمار",
-                      "حصة أكبر المحافظات من الناتج الوطني 2020، بعد تصحيح مجاميع الناتج", rows)
+    yf=2012+ease(min(t/6.4,1))*(2020-2012)
+    govs=["Cairo","Giza","Alexandria","Qalyubia","Sharqia","Dakahlia","Beheira","Port Said","Suez"]
+    rows=[(D["governorates_ar"][g],interp_series(gov_share_series(g),yf)) for g in govs]
+    rows.sort(key=lambda r:-r[1])
+    return animated_bars(t,"المحافظات والناتج سنة بسنة",
+        "حصة أكبر المحافظات من الناتج الوطني المنشور",rows,yf,dark=True,
+        note="القاهرة وحدها أكثر من ربع الناتج، وبعدها الجيزة والإسكندرية بفارق واسع",maxv=38)
+
+def cent_series(kind):
+    nat=dict(D["gdp"]["Total Egypt (national total)"]); out=[]
+    for y in range(2012,2021):
+        vals=sorted((dict(v)[y] for g,v in D["gdp"].items() if not g.startswith("Total")),reverse=True)
+        if kind=="cairo": v=dict(D["gdp"]["Cairo"])[y]
+        elif kind=="greater": v=dict(D["gdp"]["Total Greater Cairo region"])[y]
+        elif kind=="top5": v=sum(vals[:5])
+        else: v=sum(vals[-13:])
+        out.append((y,v/nat[y]*100))
+    return out
+def scene_central(t):
+    yf=2012+ease(min(t/6.4,1))*(2020-2012)
+    rows=[("القاهرة وحدها",interp_series(cent_series("cairo"),yf)),
+          ("إقليم القاهرة الكبرى",interp_series(cent_series("greater"),yf)),
+          ("أكبر 5 محافظات",interp_series(cent_series("top5"),yf)),
+          ("أصغر 13 محافظة معا",interp_series(cent_series("bottom13"),yf))]
+    im=animated_bars(t,"مشكلة المركزية في أرقام متحركة",
+        "حصص من الناتج الوطني عبر سنوات الناتج المنشور",rows,yf,dark=False,
+        note="القاهرة الكبرى قرب نصف الناتج، وأصغر ثلاث عشرة محافظة معا أقل من سدسه",maxv=65)
+    d=ImageDraw.Draw(im)
+    cairo=rows[0][1]; bottom=rows[3][1]
+    ar(d,W-120,620,"القاهرة مقارنة بأصغر ثلاث عشرة محافظة",font(FSB,40),INK)
+    ltr(d,W-120,682,f"{cairo/bottom:.2f}x",font(FSB,72),RUST,anchor="ra")
+    ar(d,W-120,790,"تركز إنتاج داخل الحدود، لا نصيب سكان من الخدمات وحده",font(FS,36),(90,100,120))
+    return im
+
+def inv_ratio(g,y):
+    inv=dict((a,b) for a,b,*_ in D["investments"].get(g,[]))
+    if g=="Asyut" and y not in inv:
+        inv=dict((a,b) for a,b,*_ in D["investments"].get("Assiut",[]))
+    gd=dict(D["gdp"][g]).get(y)
+    return inv[y]/gd*100 if y in inv and gd else 0
+def scene_inv_gdp(t):
+    # first half: ratio 2019 -> 2020; second: investment concentration 2019 -> 2025
+    if t<3.6:
+        yf=2019+ease(min(t/3.4,1))*1
+        govs=["Suez","New Valley","Aswan","Qena","Alexandria","Giza","Cairo","Sharqia"]
+        rows=[]
+        for g in govs:
+            v=inv_ratio(g,2019)+(inv_ratio(g,2020)-inv_ratio(g,2019))*ease(min(t/3.4,1))
+            rows.append((D["governorates_ar"][g],v))
+        rows.sort(key=lambda r:-r[1])
+        return animated_bars(t,"الاستثمار مقابل ناتج المحافظة",
+            "إجمالي الاستثمارات الحكومية المخططة كنسبة من ناتج المحافظة",rows,yf,dark=True,
+            note="محافظة صغيرة الناتج تقفز نسبتها مع مشروع قومي، والقاهرة مبلغها كبير ونسبتها صغيرة",maxv=68)
+    tt=t-3.6; yf=2019+ease(min(tt/3.2,1))*(2025-2019)
+    def conc(kind):
+        out=[]
+        for y in range(2019,2026):
+            vals=[]
+            for g in D["gdp"]:
+                if g.startswith("Total"): continue
+                inv=dict((a,b) for a,b,*_ in D["investments"].get(g,[]))
+                if g=="Asyut" and y not in inv:
+                    inv=dict((a,b) for a,b,*_ in D["investments"].get("Assiut",[]))
+                if y in inv: vals.append((g,inv[y]))
+            tot=sum(v for _,v in vals); vals.sort(key=lambda r:-r[1])
+            if kind=="cg": v=sum(v for g,v in vals if g in ("Cairo","Giza"))
+            elif kind=="top3": v=sum(v for _,v in vals[:3])
+            else: v=sum(v for _,v in vals[:5])
+            out.append((y,v/tot*100))
+        return out
+    rows=[("القاهرة والجيزة",interp_series(conc("cg"),yf)),
+          ("أكبر 3 محافظات استثمارا",interp_series(conc("top3"),yf)),
+          ("أكبر 5 محافظات استثمارا",interp_series(conc("top5"),yf))]
+    im=animated_bars(t,"وتركز الاستثمار نفسه بعد ذلك",
+        "حصص من إجمالي الاستثمارات الحكومية المخططة للمحافظات",rows,yf,dark=True,
+        note="بعد 2020/21 لا ناتج محافظات منشور، فهذه حصص استثمار فقط لا نسب إلى ناتج",maxv=72)
+    d=ImageDraw.Draw(im)
+    ar(d,W-120,560,"خطة استثمار لا منفذ فعلي",font(FK,54),GOLD)
+    ar(d,W-120,650,"والقفزات السنوية مشروعات كبيرة داخل حدود محافظة، لا اتجاه ناعم",font(FS,38),(221,211,186))
+    return im
 
 def scene_sectors(t):
-    act = D["gdp_activity"]["Total Egypt (national total)"]["2020"]
-    tot = sum(act.values())
-    rows = sorted(((k, v/tot*100) for k, v in act.items()), key=lambda r: -r[1])[:9]
-    return bars_scene(t, "الناتج حسب القطاعات",
-                      "أكبر الأنشطة من قطاع المشروعات غير المالية 2020، والاستثمار والدين مربوطان بالمحافظات في الموقع",
-                      rows, dark=False)
+    yf=2012+ease(min(t/6.4,1))*(2020-2012)
+    nat="Total Egypt (national total)"
+    inst_names=list(D["gdp_institutional"][nat]["2020"].keys())
+    im=bg(PAPER,(239,231,214)); d=ImageDraw.Draw(im)
+    ar(d,W-120,58,"ماذا يشمل الناتج، وكيف تغير",font(FK,68),INK)
+    ar(d,W-120,150,"خمسة قطاعات مؤسسية تساوي الناتج كله، والأنشطة داخل قطاع واحد",font(FS,36),(90,100,120))
+    year_label(d,300,58,yf,RUST,58)
+    # institutional stack interpolated
+    vals=[]
+    for n in inst_names:
+        series=[]
+        for y in range(2012,2021):
+            dd=D["gdp_institutional"][nat][str(y)]; series.append((y,dd[n]/sum(dd.values())*100))
+        vals.append((n,interp_series(series,yf)))
+    cols=[TEAL,(42,93,143),RUST,GOLD,(122,74,138)]
+    x=W-120
+    for (n,v),c in zip(vals,cols):
+        w=(W-240)*v/100; x-=w
+        d.rounded_rectangle([x,238,x+w,292],8,fill=c)
+        if v>20:
+            ar(d,x+w-18,244,n,font(FSB,30),(255,255,255))
+            ltr(d,x+18,244,f"{v:.1f}%",font(FSB,30),(255,255,255))
+    small=[(n,v) for n,v in vals if v<=20]
+    for i,(n,v) in enumerate(small):
+        cx=W-330-i*430
+        ar(d,cx,306,n,font(FSB,27),INK,anchor="ma")
+        ltr(d,cx,344,f"{v:.1f}%",font(FSB,27),RUST,anchor="ma")
+    ar(d,W-120,410,"أكبر الأنشطة داخل المشروعات غير المالية فقط",font(FSB,42),INK)
+    top=[k for k,_ in sorted(D["gdp_activity"][nat]["2020"].items(),key=lambda r:-r[1])[:6]]
+    rows=[]
+    for n in top:
+        series=[]
+        for y in range(2012,2021):
+            a=D["gdp_activity"][nat][str(y)]; series.append((y,a[n]/sum(a.values())*100))
+        rows.append((n,interp_series(series,yf)))
+    rows.sort(key=lambda r:-r[1]); mx=19
+    for i,(n,v) in enumerate(rows):
+        y=478+i*72; ar(d,W-120,y,n,font(FSB,36),INK)
+        bx0,bx1=300,W-560
+        d.rounded_rectangle([bx0,y+5,bx1,y+47],11,fill=(225,215,192))
+        wdt=(bx1-bx0)*v/mx
+        d.rounded_rectangle([bx1-wdt,y+5,bx1,y+47],11,fill=cols[i%len(cols)])
+        ltr(d,bx0-24,y+1,f"{v:.1f}%",font(FSB,36),RUST,anchor="ra")
+    ar(d,W-120,980,"قيمة مضافة منتجة داخل الحدود بأسعار جارية، لا موازنة محافظة ولا دخل سكان",font(FS,34),(90,100,120))
+    return im
 
 def scene_close(t):
     im = bg(NAVY, NAVY2); d = ImageDraw.Draw(im)
@@ -150,12 +307,13 @@ def scene_close(t):
     ar(d, W//2, 450, "وكل فجوة معلنة، لا مقدرة", font(FS, 52), (221,211,186), anchor="ma")
     ltr(d, W//2, 620, "adawy2050.github.io/egypt-budget-platform",
         font(FSB, 46), GOLD, anchor="ma")
-    ar(d, W//2, 730, "موسيقى أصلية مولدة لهذا الفيديو بروح مصرية", font(FS, 36),
+    ar(d, W//2, 730, "موسيقى شعبية أصلية مولدة لهذا الفيديو", font(FS, 36),
        (180,170,145), anchor="ma")
     return im
 
-SCENES = [(0, 6, scene_title), (6, 13, scene_lines), (13, 18.5, scene_mix),
-          (18.5, 24, scene_govs), (24, 29, scene_sectors), (29, 32, scene_close)]
+SCENES = [(0,5,scene_title),(5,12,scene_lines),(12,19,scene_mix),
+          (19,26,scene_govs),(26,33,scene_central),(33,40,scene_inv_gdp),
+          (40,47,scene_sectors),(47,52,scene_close)]
 def frame(t):
     for a, b, fn in SCENES:
         if a <= t < b:
@@ -191,48 +349,92 @@ def dum(amp=0.9):
 def tak(amp=0.35):
     n = int(SR*0.09); x = np.random.default_rng(3).normal(0, 1, n)
     return np.diff(np.concatenate([[0], x]))*amp*np.exp(-np.linspace(0, 5, n))
+
+def accordion(freq,dur,amp):
+    tt=np.arange(int(SR*dur))/SR
+    vib=1+0.004*np.sin(2*np.pi*5.5*tt)
+    ph=2*np.pi*freq*np.cumsum(vib)/SR
+    tone=(np.sin(ph)+0.55*np.sin(2*ph+0.4)+0.30*np.sin(3*ph)+0.16*np.sin(4*ph)
+          +0.45*np.sin(ph*1.003)+0.22*np.sin(2*ph*1.003))
+    env=np.minimum(tt/0.035,1)*np.minimum((dur-tt)/0.07,1)
+    return tone*amp*np.clip(env,0,1)
+def mizmar(freq,dur,amp):
+    tt=np.arange(int(SR*dur))/SR
+    ph=2*np.pi*freq*tt
+    tone=np.sin(ph)+0.45*np.sin(3*ph)+0.22*np.sin(5*ph)+0.10*np.sin(2*ph)
+    noise=np.random.default_rng(int(freq)).normal(0,0.035,len(tt))
+    env=np.minimum(tt/0.025,1)*np.minimum((dur-tt)/0.05,1)
+    return (tone+noise)*amp*np.clip(env,0,1)
+def clap(amp=0.28):
+    out=np.zeros(int(SR*0.16)); rng=np.random.default_rng(11)
+    for off in (0,0.018,0.037):
+        n=int(SR*0.055); x=rng.normal(0,1,n)
+        x=np.diff(np.concatenate([[0],x]))*np.exp(-np.linspace(0,6,n))
+        i=int(off*SR); out[i:i+n]+=x*amp
+    return out
+def bass(freq,dur,amp):
+    tt=np.arange(int(SR*dur))/SR
+    return (np.sin(2*np.pi*freq*tt)+0.25*np.sin(4*np.pi*freq*tt))*amp*np.exp(-tt*3.2)
 def music():
-    # hijaz on D: D Eb F# G A Bb C
-    base = 146.83
-    scale = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16, 17]
-    f = lambda s: base*2**(scale[s]/12)
-    # original melody (scale degrees, beats), composed for this video
-    melody = [(7,1),(8,0.5),(7,0.5),(9,1),(8,1),(7,0.5),(6,0.5),(5,1),(4,1),
-              (5,0.5),(6,0.5),(7,2),(6,1),(5,0.5),(4,0.5),(3,1),(4,1),(2,2),
-              (3,1),(4,0.5),(5,0.5),(7,1),(8,1),(9,0.5),(8,0.5),(7,1),(6,1),
-              (5,2),(4,1),(3,0.5),(2,0.5),(1,1),(0,3)]
-    beat = 0.62; total = DUR
-    L = np.zeros(int(SR*total)); R = np.zeros_like(L)
-    def add(sig, at, pan=0.0):
-        i = int(at*SR); j = min(len(L), i+len(sig))
-        if j > i:
-            L[i:j] += sig[:j-i]*math.sqrt((1-pan)/2*2)*0.8
-            R[i:j] += sig[:j-i]*math.sqrt((1+pan)/2*2)*0.8
-    t = 0.4
-    for deg, b in melody:
-        add(ney(f(deg)*2, b*beat*0.98, 0.16), t, pan=-0.25)
-        add(pluck(f(deg), b*beat+0.7, 0.30), t, pan=0.3)
-        t += b*beat
-        if t > total-3: break
-    # qanun arpeggio ostinato
-    arp = [0, 4, 7, 9, 7, 4, 5, 4]
-    t = 0.4; i = 0
-    while t < total-1.2:
-        add(pluck(f(arp[i % len(arp)])*2, 0.5, 0.10, bright=0.992), t, pan=0.45)
-        t += beat/2; i += 1
-    # wahda rhythm: dum tak tak dum tak
-    t = 0.4
-    while t < total-1.0:
-        for off, kind in [(0, dum), (1, tak), (2, tak), (3, dum), (4, tak)]:
-            add(kind(0.55 if kind is dum else 0.22), t+off*beat/2, pan=0)
-        t += beat*2.5
-    # drone D + A
-    tt = np.arange(len(L))/SR
-    drone = 0.05*np.sin(2*np.pi*base/2*tt) + 0.03*np.sin(2*np.pi*base*1.5*tt)
-    L += drone; R += drone
-    fade = np.minimum(tt/0.8, 1)*np.minimum((total-tt)/2.0, 1)
-    x = np.stack([L, R], 1)*np.clip(fade, 0, 1)[:, None]
-    x = x/max(1e-9, np.abs(x).max())*0.82
+    """Original shaabi-style track: maqsum groove, accordion/mizmar call and
+    response, handclaps and bass. Melody composed for this video."""
+    base=196.00  # G3
+    # hijaz kar colour: G Ab B C D Eb F# G ...
+    scale=[0,1,4,5,7,8,11,12,13,16,17,19]
+    f=lambda deg: base*2**(scale[deg]/12)
+    beat=0.46  # quarter note, lively shaabi tempo
+    eighth=beat/2
+    L=np.zeros(int(SR*DUR)); R=np.zeros_like(L)
+    def add(sig,at,pan=0.0):
+        i=int(at*SR); j=min(len(L),i+len(sig))
+        if j>i:
+            L[i:j]+=sig[:j-i]*math.sqrt(max(0,1-pan))*0.82
+            R[i:j]+=sig[:j-i]*math.sqrt(max(0,1+pan))*0.82
+    # original call-and-response phrases, scale degrees over eighth-note grid
+    call=[(7,2),(8,1),(7,1),(9,2),(8,2),(7,1),(6,1),(5,2),(4,2),
+          (5,1),(6,1),(7,3),(None,1)]
+    answer=[(9,1),(8,1),(7,2),(6,1),(5,1),(4,2),(5,1),(4,1),(3,2),
+            (4,1),(2,1),(1,2),(0,3),(None,1)]
+    t=0.35; phrase=0
+    while t<DUR-4:
+        notes=call if phrase%2==0 else answer
+        # transpose answer down a step on alternate cycles for movement
+        shift=0 if phrase%4<2 else -1
+        for deg,steps in notes:
+            dur=steps*eighth
+            if deg is not None:
+                dd=max(0,min(len(scale)-1,deg+shift))
+                add(accordion(f(dd)*2,dur*0.96,0.105),t,pan=-0.28)
+                add(mizmar(f(dd)*2,dur*0.92,0.045),t,pan=0.30)
+                add(pluck(f(dd),dur+0.35,0.10,bright=0.994),t,pan=0.42)
+            t+=dur
+        phrase+=1
+    # maqsum: dum tak . tak dum . tak .  (eight eighth notes)
+    pattern=[("dum",0),("tak",1),("tak",3),("dum",4),("tak",6)]
+    t=0.35
+    while t<DUR-1.0:
+        for kind,step in pattern:
+            at=t+step*eighth
+            if kind=="dum": add(dum(0.72),at)
+            else: add(tak(0.30),at,pan=0.12)
+        add(clap(0.20),t+2*eighth,pan=-0.35)
+        add(clap(0.24),t+6*eighth,pan=0.35)
+        # bass root / fifth / octave bounce
+        add(bass(base/2,eighth*1.8,0.34),t)
+        add(bass(base*0.75,eighth*1.6,0.26),t+3*eighth)
+        add(bass(base/2,eighth*1.8,0.34),t+4*eighth)
+        add(bass(base,eighth*1.4,0.20),t+6*eighth)
+        t+=8*eighth
+    # qanun sparkle on chord tones
+    arp=[0,4,7,9,7,4]
+    t=0.35; i=0
+    while t<DUR-1.4:
+        add(pluck(f(arp[i%len(arp)])*2,0.42,0.055,bright=0.992),t,pan=0.5)
+        t+=eighth; i+=1
+    tt=np.arange(len(L))/SR
+    fade=np.minimum(tt/0.7,1)*np.minimum((DUR-tt)/2.2,1)
+    x=np.stack([L,R],1)*np.clip(fade,0,1)[:,None]
+    x=x/max(1e-9,np.abs(x).max())*0.84
     return (x*32767).astype(np.int16)
 
 def main():
@@ -244,7 +446,7 @@ def main():
     proc = subprocess.Popen(
         ["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(wav),
-         "-c:v","libx264","-pix_fmt","yuv420p","-crf","19","-preset","medium",
+         "-c:v","libx264","-pix_fmt","yuv420p","-crf","19","-preset","fast",
          "-c:a","aac","-b:a","160k","-shortest",str(out)], stdin=subprocess.PIPE)
     for i in range(FPS*DUR):
         proc.stdin.write(frame(i/FPS).tobytes())

@@ -80,6 +80,19 @@ def test_animated_governorate_circles():
     assert all(len(D["gdp"][g])==9 for g in govs)  # 2012..2020 published GDP
     assert all(any(p[0]==2025 for p in D["investments"][g]) for g in govs)
 
+def test_centralization_analysis_section():
+    for name in ("index.html","app/index.html"):
+        html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
+        for marker in ("central","centRange","centPlay","lorenzBox","centInvTable",
+                       "invConcBox","natSectorYears","المركزية","الاستثمار الحكومي المخطط مقابل ناتج المحافظة",
+                       "ماذا يشمل ناتج المحافظة","خطة المواطن حسب القطاعات"):
+            assert marker in html,(name,marker)
+    nat=dict(D["gdp"]["Total Egypt (national total)"])[2020]
+    vals=sorted((dict(v)[2020] for g,v in D["gdp"].items() if not g.startswith("Total")),reverse=True)
+    assert abs(sum(vals[:5])/nat-0.582)<0.002
+    assert abs(sum(vals[-13:])/nat-0.156)<0.002
+    assert abs(dict(D["gdp"]["Total Greater Cairo region"])[2020]/nat-0.451)<0.002
+
 
 def test_real_governorate_map_and_polish():
     for name in ("index.html","app/index.html"):
