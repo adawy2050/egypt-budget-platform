@@ -8,7 +8,7 @@
 <style>
 :root{
  --paper:#f6f1e5;--paper2:#efe7d6;--card:#fffdf7;--ink:#17233b;--ink2:#4a5468;
- --teal:#0d6e6e;--rust:#b44a26;--gold:#b98a1c;--olive:#5f7434;--plum:#6d4a7a;
+ --teal:#0e7c7b;--rust:#c7502b;--gold:#d19a1f;--olive:#6d8a3a;--plum:#7a4a8a;--navy:#101d33;--navy2:#173a4d;
  --line:#d8cdb4;--line2:#c4b694;--shadow:0 1px 0 #e3d9c2,0 14px 34px -22px rgba(60,45,10,.45);
 }
 *{box-sizing:border-box}
@@ -113,6 +113,49 @@ tr:hover td{background:#faf4e3}
 @media(max-width:900px){.cols{columns:1}}
 footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;color:var(--ink2);font-size:14px}
 .big-year{font-family:Georgia,serif;font-size:44px;color:var(--rust);line-height:1}
+
+/* ---------- v3 motion & colour ---------- */
+.mast{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 58%,#0d5c5c 100%);
+ color:#f3ecd9;margin:0 -22px;padding:30px 34px 24px;border-bottom:4px solid var(--gold);
+ border-radius:0 0 18px 18px;box-shadow:0 24px 44px -26px rgba(16,29,51,.75);position:relative;overflow:hidden}
+.mast::after{content:"";position:absolute;inset:auto -10% -55% -10%;height:70%;
+ background:radial-gradient(closest-side,rgba(209,154,31,.28),transparent);pointer-events:none}
+.mast .kicker{color:#cdbf9d;border-bottom-color:rgba(243,236,217,.28)}
+.mast .lede{color:#ddd3ba}.mast h1 em{color:var(--gold)}
+.figures{border-color:rgba(243,236,217,.35)}
+.figures div{border-inline-start-color:rgba(243,236,217,.22)}
+.figures b{color:#fff}.figures span{color:#cfc4a8}
+nav.toc a{background:rgba(255,253,247,.08);border-color:rgba(243,236,217,.45);color:#f3ecd9;transition:.25s}
+nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+#heroLine{width:100%;height:74px;display:block;margin-top:14px}
+#heroLine path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;
+ stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 2.6s .3s ease forwards}
+#heroLine .fillp{stroke:none;fill:url(#heroGrad);opacity:0;animation:fadein 1.4s 1.6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+.series-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.5s ease forwards}
+.area-path{opacity:0;animation:fadein 1.1s .55s forwards}
+.dot{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+.share-rect{transform-box:fill-box;transform-origin:50% 100%;animation:growY .8s ease both}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.bar-row .fill{transform-origin:100% 50%;animation:growX .75s ease both;transition:width .55s ease}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.panel{border-radius:10px;transition:transform .3s,box-shadow .3s}
+.panel:hover{transform:translateY(-2px);box-shadow:0 2px 0 #e3d9c2,0 24px 40px -24px rgba(60,45,10,.55)}
+.chip,.seg button,.btn{transition:all .22s}
+.chip:hover{transform:translateY(-1px)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.sec-head .no{background:var(--rust);color:#fff;padding:2px 10px;border-radius:999px}
+.playbtn{font:inherit;font-size:15px;font-weight:700;padding:8px 20px;border-radius:999px;cursor:pointer;
+ border:0;background:linear-gradient(120deg,var(--rust),var(--gold));color:#fff;
+ box-shadow:0 10px 20px -10px rgba(199,80,43,.8)}
+.playbtn:hover{filter:brightness(1.08)}
+.yearbanner{font-family:Georgia,serif;font-size:30px;color:var(--rust);min-width:110px;text-align:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+ .series-line,#heroLine path{stroke-dashoffset:0}.reveal{opacity:1;transform:none}}
 @media print{.bar,nav.toc,.btn{display:none}body::before{display:none}}
 </style>
 </head>
@@ -125,11 +168,11 @@ footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;colo
  <p class="lede">كيف تغيّرت إيرادات الدولة ومصروفاتها وعجزها عبر أكثر من نصف قرن،
  وكيف توزّع الناتج والاستثمار على المحافظات. كل رقم هنا من وثيقة رسمية،
  وكل تحويل للدولار معلن الطريقة والمصدر.</p>
- <div class="figures" id="heroFigs"></div>
+ <svg id="heroLine" viewBox="0 0 1120 74" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d19a1f" stop-opacity=".45"/><stop offset="1" stop-color="#d19a1f" stop-opacity="0"/></linearGradient></defs><path class="fillp" id="heroFill" d=""/><path id="heroPath" pathLength="1000" d=""/></svg><div class="figures" id="heroFigs"></div>
  <nav class="toc">
   <a href="#core">المالية العامة</a><a href="#mix">تركيب المصروفات والإيرادات</a>
   <a href="#gdp">نسب الناتج</a><a href="#gov">المحافظات</a>
-  <a href="#explore">مستكشف البيانات</a><a href="#sources">المصادر والتحذيرات</a>
+  <a href="#explore">مستكشف البيانات</a><a href="#sources">المصادر والتحذيرات</a><a href="media/intro.mp4">▶ الفيديو التعريفي</a>
  </nav>
 </header>
 </div>
@@ -161,7 +204,7 @@ footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;colo
     <button data-scale="log" class="on">لوغاريتمي — يرى النمو عبر العقود</button>
     <button data-scale="lin">خطي — يرى الحجم الفعلي</button>
    </div></div>
-  <div class="chartbox" id="coreBox"></div>
+  <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0"><button class="playbtn" id="playBtn">▶ شغّل رحلة السنوات</button><div class="yearbanner" id="playYear"></div><span class="note">يتحرك المؤشر سنة بسنة من 1969 إلى اليوم — اضغط مجدداً للإيقاف.</span></div><div class="chartbox" id="coreBox"></div>
   <div class="readout" id="coreReadout"></div>
   <p class="note" id="coreNote"></p>
  </div>
@@ -285,7 +328,7 @@ footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;colo
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const PALETTE=["#0d6e6e","#b44a26","#b98a1c","#5f7434","#6d4a7a","#274b73","#a03d63","#4a6b8a"];
+const PALETTE=["#0e7c7b","#c7502b","#d19a1f","#6d8a3a","#7a4a8a","#2a5d8f","#b03a63","#3f7d9b"];
 const STATUS_AR={approved_budget:"موازنة معتمدة",final_actual:"حساب ختامي",
  preliminary_actual:"فعلي أولي",actual_unspecified:"فعلي (غير محدد)",
  revised_budget:"موازنة معدلة",draft_budget:"مشروع موازنة",plan_allocation:"خطة استثمار"};
@@ -361,10 +404,13 @@ function lineChart(box,series,opts={}){
   const c=s.color||PALETTE[i%PALETTE.length];
   if(opts.area&&s.pts.length>2){
    const base=log?H-m.b:Y(0);
-   g+=`<path d="M${s.pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" L")}
+   g+=`<defs><linearGradient id="ag${i}${box.id}" x1="0" y1="0" x2="0" y2="1">
+       <stop offset="0" stop-color="${c}" stop-opacity=".34"/>
+       <stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+       <path class="area-path" d="M${s.pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" L")}
        L${X(s.pts[s.pts.length-1][0])},${base} L${X(s.pts[0][0])},${base} Z"
-       fill="${c}" opacity="0.10"/>`;}
-  g+=`<path class="series-line" stroke="${c}" d="M${s.pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" L")}"/>`;
+       fill="url(#ag${i}${box.id})"/>`;}
+  g+=`<path class="series-line" pathLength="1000" style="animation-delay:${i*0.16}s" stroke="${c}" d="M${s.pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" L")}"/>`;
   const last=s.pts[s.pts.length-1];
   g+=`<circle class="dot" cx="${X(last[0])}" cy="${Y(last[1])}" r="5" fill="${c}"/>`;
  });
@@ -373,6 +419,18 @@ function lineChart(box,series,opts={}){
   <rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/></svg>
   <div class="tip"></div>`;
  const svg=box.querySelector("svg"),tip=box.querySelector(".tip"),hl=box.querySelector(".hover-line");
+ box._showYear=year=>{
+  const rows=series.map((s,i)=>{
+   const p=s.pts.find(q=>q[0]===year);if(!p)return"";
+   return `<div><span style="color:${s.color||PALETTE[i%PALETTE.length]}">●</span>
+    ${esc(s.name)}: <b>${opts.pct?p[1].toFixed(2)+"٪":fmt(p[1])}</b></div>`;}).join("");
+  if(!rows){tip.style.opacity=0;hl.style.opacity=0;return false;}
+  hl.setAttribute("x1",X(year));hl.setAttribute("x2",X(year));hl.style.opacity=.6;
+  tip.innerHTML=`<b>${year}/${String(year+1).slice(2)}</b>${rows}`;tip.style.opacity=1;
+  const bx=box.getBoundingClientRect(),frac=(X(year)-m.l)/(W-m.l-m.r);
+  let left=frac*bx.width+16;if(left+320>bx.width)left-=340;
+  tip.style.left=left+"px";tip.style.top="18px";return true;};
+ box._years=[x0,x1];
  svg.addEventListener("pointermove",e=>{
   const r=svg.getBoundingClientRect();
   const vx=(e.clientX-r.left)/r.width*W;
@@ -455,7 +513,7 @@ function renderShares(){
    const p=pts(c[0],st,sc).find(q=>q[0]===y);if(!p||!tot.get(y))return;
    const share=p[1]/tot.get(y);if(share<=0)return;
    const h=share*(H-m.t-m.b);
-   g+=`<rect x="${x+1}" y="${H-m.b-acc-h}" width="${Math.max(bw-2,1)}" height="${h}"
+   g+=`<rect class="share-rect" style="animation-delay:${i*0.03}s" x="${x+1}" y="${H-m.b-acc-h}" width="${Math.max(bw-2,1)}" height="${h}"
         fill="${PALETTE[j]}"><title>${y} — ${c[1]}: ${(share*100).toFixed(1)}٪</title></rect>`;
    acc+=h;});
   if(y%5===0)g+=`<text class="tick" x="${x+bw/2}" y="${H-16}" text-anchor="middle">${y}</text>`;
@@ -595,6 +653,38 @@ fetch(DATA_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).t
  $("dlJson").onclick=()=>download("egypt-budget-platform.json",
   JSON.stringify(D,null,1),"application/json");
  renderCore();renderGov();
+ // animated hero line: real-USD expenditures path
+ const hp=exp.filter(p=>p[1]>0),lx=hp.map(p=>Math.log10(p[1]));
+ const mn=Math.min(...lx),mx=Math.max(...lx);
+ const hpts=hp.map((p,i)=>[i/(hp.length-1)*1120,66-(lx[i]-mn)/(mx-mn)*58]);
+ $("heroPath").setAttribute("d","M"+hpts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" L"));
+ $("heroFill").setAttribute("d","M"+hpts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" L")+" L1120,74 L0,74 Z");
+ // count-up hero numbers
+ document.querySelectorAll("#heroFigs b").forEach(el=>{
+  const m=el.textContent.match(/([\d.]+)/);if(!m)return;
+  const target=parseFloat(m[1]);if(target>1900)return;const _x=0,pre=el.textContent.slice(0,m.index),
+        post=el.textContent.slice(m.index+m[1].length),t0=performance.now();
+  const step=t=>{const k=Math.min((t-t0)/1400,1),v=target*(1-Math.pow(1-k,3));
+   el.textContent=pre+(target%1?v.toFixed(2):Math.round(v))+post;
+   if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);});
+ // reveal on scroll
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.08});
+ document.querySelectorAll(".panel,.sec-head").forEach(el=>{el.classList.add("reveal");io.observe(el);});
+ // play the years
+ let playing=null;
+ $("playBtn").onclick=()=>{
+  if(playing){clearInterval(playing);playing=null;
+   $("playBtn").textContent="▶ شغّل رحلة السنوات";return;}
+  const box=$("coreBox");if(!box._years)return;
+  let y=box._years[0];
+  $("playBtn").textContent="⏸ إيقاف";
+  const tick=()=>{ if(y>box._years[1]){clearInterval(playing);playing=null;
+     $("playBtn").textContent="▶ شغّل رحلة السنوات";return;}
+    if(box._showYear(y))$("playYear").textContent=y+"/"+String(y+1).slice(2);
+    y++;};
+  tick();playing=setInterval(tick,260);};
 }).catch(e=>{
  document.querySelector("main,.wrap").insertAdjacentHTML("beforeend",
  `<div class="warn">تعذر تحميل بيانات المنصة (${esc(e.message)}). أعد تحميل الصفحة.</div>`);
