@@ -67,3 +67,15 @@ def test_linked_sections_data():
         assert m in html, m
     for bad in ("▶","⏸","٪"):
         assert bad not in html, bad
+
+def test_animated_governorate_circles():
+    for name in ("index.html","app/index.html"):
+        html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
+        for marker in ("bubbleBox","bubbleMetric","bubblePlay","bubbleRange",
+                       "GOV_POS","renderBubbles","دوائر تتحرك مع السنين",
+                       "2012/13–2020/21","2019/20–2025/26"):
+            assert marker in html,(name,marker)
+    govs=[g for g in D["gdp"] if not g.startswith("Total")]
+    assert len(govs)==27
+    assert all(len(D["gdp"][g])==9 for g in govs)  # 2012..2020 published GDP
+    assert all(any(p[0]==2025 for p in D["investments"][g]) for g in govs)

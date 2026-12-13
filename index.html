@@ -158,6 +158,26 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
  .series-line,#heroLine path{stroke-dashoffset:0}.reveal{opacity:1;transform:none}}
 @media print{.bar,nav.toc,.btn{display:none}body::before{display:none}}
 
+/* ---------- v5 animated governorate circles ---------- */
+.bubble-stage{background:radial-gradient(900px 520px at 72% 12%,#fff8e6 0,#fbf4df 42%,#f3ead2 100%);
+ border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.bubble-controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.bubble-controls input[type=range]{flex:1;min-width:240px;width:auto}
+.bubble-year{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;
+ font-size:clamp(34px,5vw,58px);line-height:1;color:var(--rust);min-width:150px;text-align:center}
+.bubble-circle{cursor:pointer;transition:r .9s cubic-bezier(.22,1,.36,1),opacity .5s,stroke-width .25s}
+.bubble-circle:hover,.bubble-circle:focus{stroke:var(--ink);stroke-width:3;outline:none}
+.bubble-label{pointer-events:none;font-weight:700;fill:var(--ink);
+ paint-order:stroke;stroke:#fffdf7;stroke-width:3.5px;stroke-linejoin:round;transition:opacity .5s}
+.bubble-value{pointer-events:none;fill:#5b6474;paint-order:stroke;stroke:#fffdf7;
+ stroke-width:3px;stroke-linejoin:round}
+.bubble-missing{fill:none;stroke:#a89a78;stroke-width:1.6;stroke-dasharray:4 4}
+.bubble-legend{display:flex;gap:20px;flex-wrap:wrap;align-items:end;color:var(--ink2);font-size:13.5px}
+.bubble-legend .lg{text-align:center}.bubble-legend i{display:block;margin:0 auto 3px;
+ border:1.6px solid var(--teal);background:rgba(14,124,123,.16);border-radius:50%}
+.bubble-rank .bar-row .fill{transition:width .9s cubic-bezier(.22,1,.36,1)}
+@media(max-width:760px){.bubble-year{min-width:112px}.bubble-controls input[type=range]{min-width:170px}}
+
 /* ---------- v4 linked governorates & sectors ---------- */
 .scatter-dot{cursor:pointer;transition:r .2s}.scatter-dot:hover{r:11}
 .legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
@@ -182,7 +202,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
  <svg id="heroLine" viewBox="0 0 1120 74" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d19a1f" stop-opacity=".45"/><stop offset="1" stop-color="#d19a1f" stop-opacity="0"/></linearGradient></defs><path class="fillp" id="heroFill" d=""/><path id="heroPath" pathLength="1000" d=""/></svg><div class="figures" id="heroFigs"></div>
  <nav class="toc">
   <a href="#core">المالية العامة</a><a href="#mix">تركيب المصروفات والإيرادات</a>
-  <a href="#gdp">نسب الناتج</a><a href="#gov">المحافظات</a>
+  <a href="#gdp">نسب الناتج</a><a href="#gov">المحافظات</a><a href="#circles">دوائر المحافظات</a>
   <a href="#link">الاستثمار والدين والمحافظات</a><a href="#sectors">الناتج حسب القطاعات</a><a href="#explore">مستكشف البيانات</a><a href="#sources">المصادر والتحذيرات</a><a href="media/intro.mp4">الفيديو التعريفي</a>
  </nav>
 </header>
@@ -280,8 +300,38 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 
+
+<section id="circles">
+ <div class="sec-head"><span class="no">05</span><h2>المحافظات في دوائر تتحرك مع السنين</h2>
+ <p>كل دائرة محافظة في موضعها التقريبي على الخريطة، ومساحتها على قدر ناتجها أو استثمارها.</p></div>
+ <div class="panel">
+  <div class="bubble-controls">
+   <div class="seg" id="bubbleMetric" role="group" aria-label="مؤشر الدوائر">
+    <button data-bubble="gdp" class="on">الناتج المحلي</button>
+    <button data-bubble="inv">الاستثمارات الحكومية</button>
+   </div>
+   <button class="playbtn" id="bubblePlay">شغّل السنين</button>
+   <div class="bubble-year" id="bubbleYear">2020/21</div>
+   <input type="range" id="bubbleRange" min="0" max="8" step="1" value="8"
+     aria-label="سنة دوائر المحافظات">
+  </div>
+  <p class="sub" id="bubbleSub"></p>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);align-items:start">
+   <div class="chartbox bubble-stage" id="bubbleBox"></div>
+   <div>
+    <h3 id="bubbleRankTitle"></h3>
+    <p class="sub">أكبر ثماني محافظات في السنة المعروضة. اضغط أي دائرة أو اسم لتمييز المحافظة في بقية المنصة.</p>
+    <div class="bubble-rank" id="bubbleRank"></div>
+    <div class="readout" id="bubbleReadout" style="grid-template-columns:1fr"></div>
+   </div>
+  </div>
+  <div class="bubble-legend" id="bubbleLegend" style="margin-top:14px"></div>
+  <p class="note" id="bubbleNote"></p>
+ </div>
+</section>
+
 <section id="link">
- <div class="sec-head"><span class="no">05</span><h2>ربط الاستثمار والدين بالمحافظات</h2>
+ <div class="sec-head"><span class="no">06</span><h2>ربط الاستثمار والدين بالمحافظات</h2>
  <p>أين يذهب الاستثمار مقارنة بحجم ناتج كل محافظة، وأين تُقيَّد خدمة الدين.</p></div>
  <div class="panel">
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
@@ -322,7 +372,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 <section id="sectors">
- <div class="sec-head"><span class="no">06</span><h2>الناتج حسب القطاعات</h2>
+ <div class="sec-head"><span class="no">07</span><h2>الناتج حسب القطاعات</h2>
  <p>تفصيل ناتج مصر والمحافظة المميزة: قطاعات مؤسسية، وأنشطة اقتصادية.</p></div>
  <div class="panel">
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
@@ -355,7 +405,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 <section id="explore">
- <div class="sec-head"><span class="no">07</span><h2>مستكشف البيانات</h2>
+ <div class="sec-head"><span class="no">08</span><h2>مستكشف البيانات</h2>
  <p>كل السلاسل المجمّعة في المنصة، قابلة للبحث والتنزيل.</p></div>
  <div class="panel">
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
@@ -370,7 +420,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 <section id="sources">
- <div class="sec-head"><span class="no">08</span><h2>المصادر وقواعد القراءة</h2></div>
+ <div class="sec-head"><span class="no">09</span><h2>المصادر وقواعد القراءة</h2></div>
  <div class="panel">
   <div class="warn"><b>ثلاث قواعد قبل أي استنتاج:</b>
   الموازنة المعتمدة ليست الفعلي الأولي وليست الحساب الختامي.
@@ -669,6 +719,172 @@ function renderAct(g){
  bars($("actBars"),rows.map((r,i)=>[r[0],r[1],PALETTE[i%PALETTE.length]]),total);
 }
 
+
+/* ---- v5: animated governorate circles (bubble map) ---- */
+const GOV_POS={ /* cartogram positions: Egypt-shaped, spread so delta circles stay readable */
+ "Matruh":[112,108],"Alexandria":[282,96],"Beheira":[362,152],
+ "Kafr ElSheikh":[448,104],"Gharbia":[472,178],"Menoufia":[404,230],
+ "Dakahlia":[548,126],"Damietta":[628,92],"Sharqia":[612,188],
+ "Qalyubia":[502,252],"Port Said":[706,106],"Ismailia":[702,198],
+ "Suez":[708,290],"North Sinai":[822,122],"South Sinai":[792,394],
+ "Cairo":[592,288],"Giza":[462,334],"Fayoum":[366,354],
+ "Beni Suef":[478,424],"Minya":[430,508],"Asyut":[478,582],
+ "Sohag":[538,642],"Qena":[614,602],"Luxor":[602,678],
+ "Aswan":[640,728],"Red Sea":[738,522],"New Valley":[282,628]};
+const BUBBLE_COLORS=["#0e7c7b","#c7502b","#d19a1f","#6d8a3a","#7a4a8a","#2a5d8f","#b03a63"];
+let bubbleMetric="gdp",bubbleIdx=null,bubbleTimer=null,bubbleSel="Cairo";
+function bubbleYears(){
+ const govs=Object.keys(GOV_POS);
+ const ys=new Set();
+ govs.forEach(g=>{
+  const raw=bubbleMetric==="gdp"?(D.gdp[g]||[])
+   :(D.investments[g]||[]).concat(g==="Asyut"?(D.investments["Assiut"]||[]):[]);
+  raw.forEach(q=>ys.add(q[0]));});
+ return [...ys].sort((a,b)=>a-b);
+}
+function bubbleRaw(g,y){
+ if(bubbleMetric==="gdp")return gdpAt(g,y);
+ let q=(D.investments[g]||[]).find(z=>z[0]===y);
+ if(!q&&g==="Asyut")q=(D.investments["Assiut"]||[]).find(z=>z[0]===y);
+ return q?q[1]:null;
+}
+function bubbleOther(g,y){ /* the other metric, for hover context */
+ if(bubbleMetric==="gdp"){
+  let q=(D.investments[g]||[]).find(z=>z[0]===y);
+  if(!q&&g==="Asyut")q=(D.investments["Assiut"]||[]).find(z=>z[0]===y);
+  return q?["الاستثمار في السنة نفسها",conv(y,q[1])]:null;}
+ const v=gdpAt(g,y);return v?["الناتج في السنة نفسها",conv(y,v)]:null;
+}
+function renderBubbles(animate=true){
+ const years=bubbleYears();
+ if(bubbleIdx===null||bubbleIdx>=years.length)bubbleIdx=years.length-1;
+ const y=years[bubbleIdx],govs=Object.keys(GOV_POS);
+ const range=$("bubbleRange");range.max=years.length-1;range.value=bubbleIdx;
+ $("bubbleYear").textContent=y+"/"+String(y+1).slice(2);
+ const rows=govs.map((g,i)=>{
+  const raw=bubbleRaw(g,y),v=raw===null?null:conv(y,raw);
+  return {g,v,color:BUBBLE_COLORS[i%BUBBLE_COLORS.length]};});
+ const present=rows.filter(r=>r.v!==null&&r.v>0).sort((a,b)=>b.v-a.v);
+ const total=present.reduce((a,r)=>a+r.v,0);
+ /* one scale for every year of this metric+currency, so growth is visible */
+ let vmax=0;years.forEach(yy=>govs.forEach(g=>{
+  const raw=bubbleRaw(g,yy),v=raw===null?null:conv(yy,raw);
+  if(v&&v>vmax)vmax=v;}));
+ const R=v=>Math.max(5,80*Math.sqrt(v/vmax));
+ const W=900,H=760;
+ const X=px=>px, Y=py=>py;
+ let g=`<defs><radialGradient id="seaGrad" cx="50%" cy="0%" r="90%">
+   <stop offset="0" stop-color="#dcefe9"/><stop offset="1" stop-color="#fbf4df" stop-opacity="0"/>
+   </radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#seaGrad)"/>
+  <text x="${W/2}" y="34" text-anchor="middle" font-size="17" fill="#5d7d84">البحر المتوسط</text>
+  <path d="M592,288 C540,360 500,430 478,508 C470,560 500,610 538,642 C575,668 615,700 640,728"
+   fill="none" stroke="#7fb5ad" stroke-width="7" stroke-linecap="round" opacity=".4"/>
+  <path d="M592,288 C520,225 420,150 282,96 M592,288 C590,220 610,150 628,92"
+   fill="none" stroke="#7fb5ad" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+  <text x="758" y="350" font-size="15" fill="#5d7d84" transform="rotate(58 758 350)">البحر الأحمر</text>`;
+ /* circles first, then every label on top */
+ let labels="";
+ [...rows].sort((a,b)=>(a.v||0)-(b.v||0)).forEach(r=>{
+  const [lon,lat]=GOV_POS[r.g],cx=X(lon),cy=Y(lat),name=govName(r.g);
+  if(r.v===null){
+   g+=`<circle class="bubble-missing" cx="${cx}" cy="${cy}" r="9">
+     <title>${esc(name)}: لا بيانات منشورة في ${y}/${String(y+1).slice(2)}</title></circle>`;
+   labels+=`<text class="bubble-label" x="${cx}" y="${cy-14}" text-anchor="middle" font-size="12.5" opacity=".65">${esc(name)}</text>`;
+   return;}
+  const rad=R(r.v),share=total?r.v/total*100:0,other=bubbleOther(r.g,y);
+  const sel=r.g===bubbleSel;
+  g+=`<circle class="bubble-circle" data-bubble-gov="${esc(r.g)}" tabindex="0" role="button"
+     aria-label="${esc(name)} ${esc(fmt(r.v))}" cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}"
+     fill="${r.color}" fill-opacity="${sel?.88:.58}" stroke="${sel?"#17233b":"#fffdf7"}"
+     stroke-width="${sel?3.4:1.8}">
+     <title>${esc(name)} — ${y}/${String(y+1).slice(2)}: ${esc(fmt(r.v))}، ${share.toFixed(1)}% من مجموع المحافظات المعروضة${other?`، ${other[0]} ${esc(fmt(other[1]))}`:""}</title></circle>`;
+  const fs=rad>58?21:rad>36?17:rad>22?14.5:12.5;
+  const dy=rad>30?-2:-(rad+7);
+  labels+=`<text class="bubble-label" x="${cx}" y="${cy+dy}" text-anchor="middle" font-size="${fs}">${esc(name)}</text>`;
+  if(rad>34)labels+=`<text class="bubble-value" x="${cx}" y="${cy+dy+21}" text-anchor="middle" font-size="13.5">${share.toFixed(1)}%</text>`;
+ });
+ $("bubbleBox").innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img"
+   aria-label="دوائر المحافظات ${y}">${g}${labels}</svg><div class="tip"></div>`;
+ const tip=$("bubbleBox").querySelector(".tip");
+ $("bubbleBox").querySelectorAll("[data-bubble-gov]").forEach(el=>{
+  const show=e=>{
+   const r=rows.find(z=>z.g===el.dataset.bubbleGov),other=bubbleOther(r.g,y);
+   tip.innerHTML=`<b>${esc(govName(r.g))} — ${y}/${String(y+1).slice(2)}</b>
+    <div>${bubbleMetric==="gdp"?"الناتج":"الاستثمار"}: <b>${esc(fmt(r.v))}</b></div>
+    <div>الحصة من مجموع المحافظات: ${(r.v/total*100).toFixed(1)}%</div>
+    ${other?`<div>${other[0]}: ${esc(fmt(other[1]))}</div>`:""}`;
+   tip.style.opacity=1;
+   const bx=$("bubbleBox").getBoundingClientRect();
+   let left=(e.clientX||bx.left+bx.width/2)-bx.left+16;
+   if(left+330>bx.width)left-=350;
+   tip.style.left=left+"px";
+   tip.style.top=((e.clientY||bx.top+80)-bx.top+14)+"px";};
+  el.addEventListener("pointermove",show);
+  el.addEventListener("focus",show);
+  el.addEventListener("pointerleave",()=>tip.style.opacity=0);
+  el.addEventListener("blur",()=>tip.style.opacity=0);
+  const pick=()=>selectBubbleGov(el.dataset.bubbleGov);
+  el.addEventListener("click",pick);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+ });
+ const metricAr=bubbleMetric==="gdp"?"الناتج المحلي":"الاستثمارات الحكومية — خطة معتمدة";
+ $("bubbleSub").textContent=`${metricAr} في ${y}/${String(y+1).slice(2)} — `+
+  `${present.length} محافظة ببيانات منشورة، بـ${CUR_AR[CUR]}.`;
+ $("bubbleRankTitle").textContent=`الأكبر في ${y}/${String(y+1).slice(2)}`;
+ const top=present.slice(0,8),mx=top.length?top[0].v:1;
+ $("bubbleRank").innerHTML=top.map(r=>`<div class="bar-row ${r.g===bubbleSel?"hl":""}"
+   data-bubble-gov="${esc(r.g)}" style="cursor:pointer" title="ميّز ${esc(govName(r.g))}">
+   <span>${esc(govName(r.g))}</span>
+   <span class="track"><span class="fill" style="width:${r.v/mx*100}%;background:${r.color}"></span></span>
+   <span class="val">${fmt(r.v)} · ${(r.v/total*100).toFixed(1)}%</span></div>`).join("");
+ $("bubbleRank").querySelectorAll("[data-bubble-gov]").forEach(el=>
+  el.onclick=()=>selectBubbleGov(el.dataset.bubbleGov));
+ const me=rows.find(r=>r.g===bubbleSel),rank=present.findIndex(r=>r.g===bubbleSel)+1;
+ readout($("bubbleReadout"),[
+  [fmt(total),`مجموع المحافظات المعروضة ${y}/${String(y+1).slice(2)} — لا يشمل قناة السويس غير الموزعة في الناتج`],
+  [me&&me.v!==null?fmt(me.v):"لا بيانات",
+   `${govName(bubbleSel)}${rank?` — الترتيب ${rank} من ${present.length}`:""} في السنة المعروضة`]]);
+ const lg=[vmax,vmax/4,vmax/16].filter(v=>v>0);
+ $("bubbleLegend").innerHTML="<span>مساحة الدائرة على قدر القيمة، بمقياس واحد لكل السنين:</span>"+
+  lg.map(v=>{const d=Math.max(10,R(v)*2);
+   return `<span class="lg"><i style="width:${d}px;height:${d}px"></i>${esc(fmt(v))}</span>`;}).join("");
+ $("bubbleNote").innerHTML=bubbleMetric==="gdp"
+  ?"ناتج المحافظات منشور رسمياً 2012/13–2020/21 فقط، فلا دوائر ناتج بعدها ولا تقدير لسنوات غير منشورة. المواضع خريطة دوائر تقريبية موسعة في الدلتا والقاهرة الكبرى حتى تُقرأ، والدوائر المتداخلة في الدلتا والقاهرة الكبرى مقصودة لأن الأحجام حقيقية. أصغر دائرة لها حد أدنى للرؤية فقط، والقيمة الدقيقة عند المرور فوقها."
+  :"الاستثمارات خطة معتمدة لا منفذ فعلي، والسنوات المعروضة هي المنشورة فقط: 2015/16 و2017/18 ثم 2019/20–2025/26، بلا ملء لسنوات غائبة. الدائرة المتقطعة تعني محافظة بلا قيمة منشورة في تلك السنة. المواضع خريطة دوائر تقريبية موسعة في الدلتا والقاهرة الكبرى حتى تُقرأ، وأصغر دائرة لها حد أدنى للرؤية فقط.";
+}
+function selectBubbleGov(g){
+ bubbleSel=g;
+ if($("govA"))$("govA").value=g;
+ if($("linkGov")&&[...$("linkGov").options].some(o=>o.value===g))$("linkGov").value=g;
+ if($("secGov"))$("secGov").value=g;
+ renderBubbles();renderGov();
+ if($("linkGov").value){renderLink();renderSectors();}
+}
+function stopBubbles(){
+ if(bubbleTimer){clearInterval(bubbleTimer);bubbleTimer=null;
+  $("bubblePlay").textContent="شغّل السنين";}
+}
+function initBubbles(){
+ $("bubbleMetric").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  stopBubbles();bubbleMetric=b.dataset.bubble;bubbleIdx=null;
+  $("bubbleMetric").querySelectorAll("button").forEach(x=>
+   x.classList.toggle("on",x===b));
+  renderBubbles();});
+ $("bubbleRange").addEventListener("input",e=>{
+  stopBubbles();bubbleIdx=+e.target.value;renderBubbles();});
+ $("bubblePlay").onclick=()=>{
+  if(bubbleTimer){stopBubbles();return;}
+  const years=bubbleYears();
+  if(bubbleIdx>=years.length-1)bubbleIdx=0;else bubbleIdx++;
+  renderBubbles();
+  $("bubblePlay").textContent="إيقاف";
+  bubbleTimer=setInterval(()=>{
+   if(bubbleIdx>=years.length-1){stopBubbles();return;}
+   bubbleIdx++;renderBubbles();},1250);};
+ renderBubbles();
+}
+
 /* ---- v4: linked investments, debt, sectors ---- */
 const REGIONS=["Total Greater Cairo region","Total Central Upper Egypt","Total Suez Canal region",
  "Total Alexandria region","Total North Upper Egypt region","Total South Upper Egypt","Total Delta region"];
@@ -866,7 +1082,7 @@ fetch(DATA_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).t
  $("currencySeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   CUR=b.dataset.cur;
   $("currencySeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
-  renderCore();renderGov();});
+  renderCore();renderGov();renderBubbles();});
  $("scaleSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   SCALE=b.dataset.scale;
   $("scaleSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
@@ -895,7 +1111,7 @@ fetch(DATA_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).t
  ["linkYear","linkGov"].forEach(id=>$(id).addEventListener("change",()=>{
    if(id==="linkGov")$("secGov").value=$(id).value;renderLink();renderSectors();}));
  ["secGov","secYear"].forEach(id=>$(id).addEventListener("change",renderSectors));
- renderCore();renderGov();renderLink();renderSectors();
+ renderCore();renderGov();initBubbles();renderLink();renderSectors();
  // animated hero line: real-USD expenditures path
  const hp=exp.filter(p=>p[1]>0),lx=hp.map(p=>Math.log10(p[1]));
  const mn=Math.min(...lx),mx=Math.max(...lx);
