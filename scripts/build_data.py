@@ -26,33 +26,84 @@ with open(SRC / "core_fiscal_series.csv", newline="", encoding="utf-8") as fh:
                                 "unit": "percent_gdp" if r["unit"] == "percent_gdp" else "EGP_million"}
 for k in core: core[k].sort()
 
-# --- governorate GDP: totals per governorate-year + activity shares latest year ---
-gdp_tot = collections.defaultdict(float); gdp_act = collections.defaultdict(dict)
+# --- governorate GDP ---
+# Source rows contain THREE layers that must never be summed together:
+# 20 activities (sum = non-financial corporations), 5 institutional sectors
+# (sum = total governorate GDP), and the total row itself. Earlier build
+# summed all layers and roughly doubled GDP; fixed 2026-12-13.
+ACTIVITIES = ["الزراعة","استخراج البترول","استخراجات اخرى","تكرير البترول",
+ "الصناعات التحويلية","الكهرباء والغاز","المياه","الصرف الصحي","اعادة الدوران",
+ "التشييد و البناء","تجارة الجملة و التجزئة","الاتصالات","المعلومات",
+ "النقل و التخزين","الفنادق والمطاعم","الملكية العقارية","خدمات الاعمال",
+ "التعليم","الصحة","خدمات اخرى"]
+INSTITUTIONAL = ["المشروعات غير المالية","المشروعات المالية","الحكومة العامة",
+ "الهيئات التي لا تهدف للربح","خدم المنازل"]
+gdp_tot = {}; gdp_act = collections.defaultdict(lambda: collections.defaultdict(dict))
+gdp_inst = collections.defaultdict(lambda: collections.defaultdict(dict))
 gov_ar = {}
 with open(SRC / "governorate_gdp.csv", newline="", encoding="utf-8") as fh:
     for r in csv.DictReader(fh):
         v = fnum(r["value_egp_million"])
         if v is None or r["status"] != "published": continue
         y = int(r["year"][:4]); g = r["governorate_en"]; gov_ar[g] = r["governorate_ar"]
-        gdp_tot[(g, y)] += v
-        gdp_act[(g, y)][r["activity_ar"]] = round(v, 1)
+        a = r["activity_ar"]
+        if a == "إجمالي ناتج المحافظة": gdp_tot[(g, y)] = v
+        elif a in ACTIVITIES: gdp_act[g][y][a] = round(v, 1)
+        elif a in INSTITUTIONAL: gdp_inst[g][y][a] = round(v, 1)
 gdp = {g: sorted([y, round(v, 1)] for (gg, y), v in gdp_tot.items() if gg == g)
        for g in sorted({g for g, _ in gdp_tot})}
 latest = max(y for _, y in gdp_tot)
-gdp_activity_latest = {g: gdp_act[(g, latest)] for g in gdp if (g, latest) in gdp_act}
+gdp_activity_latest = {g: gdp_act[g][latest] for g in gdp if latest in gdp_act[g]}
+gdp_activity = {g: {str(y): d for y, d in sorted(ys.items())}
+                for g, ys in sorted(gdp_act.items())}
+gdp_institutional = {g: {str(y): d for y, d in sorted(ys.items())}
+                     for g, ys in sorted(gdp_inst.items())}
 
 # --- governorate investments: totals only (is_total), by status ---
 inv = collections.defaultdict(lambda: collections.defaultdict(float))
+inv_sector = collections.defaultdict(lambda: collections.defaultdict(dict))
+gov_chapters = collections.defaultdict(lambda: collections.defaultdict(dict))
+CHAPTERS = {"المصروفات - الباب الثالث: الفوائد": "interest",
+ "الباب الثامن: سداد القروض المحلية والأجنبية": "debt_repayment",
+ "المصروفات - الباب السادس: شراء الأصول غير المالية (الاستثمارات)": "investment_ch6",
+ "المصروفات - الباب الأول: الأجور وتعويضات العاملين": "wages",
+ "جملة المصروفات": "total_exp", "جملة الإيرادات": "total_rev"}
 with open(SRC / "governorate_investments.csv", newline="", encoding="utf-8") as fh:
     for r in csv.DictReader(fh):
         v = fnum(r["value_egp_million"])
-        if v is None or r["is_total"] != "true" or not r["governorate_en"]: continue
+        if v is None or not r["governorate_en"]: continue
         try: y = int(r["year"][:4])
         except ValueError: continue
-        inv[r["governorate_en"]][f"{r['status']}|{y}"] += v
-        gov_ar.setdefault(r["governorate_en"], r["governorate_ar"])
+        g = {"Faiyum":"Fayoum","Matrouh":"Matruh","Sharkia":"Sharqia",
+             "Monufia":"Menoufia","Kafr El Sheikh":"Kafr ElSheikh"}.get(
+             r["governorate_en"], r["governorate_en"])
+        # citizen-plan investment by sector (plan allocation, 2019/20-2025/26)
+        if r["concept"] == "citizen_plan_sector_detail" and r["sector_ar"]:
+            inv_sector[g][y][r["sector_ar"]] = round(v, 1)
+            gov_ar.setdefault(g, r["governorate_ar"])
+        # MoF budget chapters booked to each governorate (approved budget).
+        # Interest/debt repayment here are the small amounts booked to
+        # governorate entities, NOT governorate debt stocks; national debt
+        # service lives in the core series. Dedupe: prefer the explicit
+        # governorate-total programme rows over the summary picture.
+        if r["concept"].startswith("mof_budget_governorate_allocation") \
+           and r["sector_ar"] in CHAPTERS and g != "All governorates":
+            key = CHAPTERS[r["sector_ar"]]
+            cur = gov_chapters[g][y].get(key)
+            pref = 1 if "إجمالي المحافظة" in r["programme_ar"] else 0
+            if cur is None or pref > cur[1]:
+                gov_chapters[g][y][key] = [round(v, 3), pref]
+            gov_ar.setdefault(g, r["governorate_ar"])
+        if r["is_total"] != "true": continue
+        inv[g][f"{r['status']}|{y}"] += v
+        gov_ar.setdefault(g, r["governorate_ar"])
 investments = {g: sorted([int(k.split("|")[1]), round(v, 1), k.split("|")[0]]
                          for k, v in d.items()) for g, d in sorted(inv.items())}
+investments_sector = {g: {str(y): d for y, d in sorted(ys.items())}
+                      for g, ys in sorted(inv_sector.items())}
+gov_budget_chapters = {g: {str(y): {k: v[0] for k, v in d.items()}
+                           for y, d in sorted(ys.items())}
+                       for g, ys in sorted(gov_chapters.items())}
 
 # --- USD conversion series (in git: data/usd_conversion.csv) ---
 # fx: Egypt official exchange rate EGP/US$ period average (WB PA.NUS.FCRF);
@@ -88,7 +139,10 @@ data = {
            "note_ar": "الموازنة المعتمدة ≠ الفعلي ≠ الختامي؛ قطاع الموازنة ≠ الحكومة العامة؛ كسر تصنيف 2005/06."},
   "labels": labels, "core": dict(core),
   "governorates_ar": gov_ar, "gdp": gdp, "gdp_latest_year": latest,
-  "gdp_activity_latest": gdp_activity_latest, "investments": investments,
+  "gdp_activity_latest": gdp_activity_latest, "gdp_activity": gdp_activity,
+  "gdp_institutional": gdp_institutional, "investments": investments,
+  "investments_sector": investments_sector,
+  "gov_budget_chapters": gov_budget_chapters,
   "usd": usd,
 }
 OUT.parent.mkdir(exist_ok=True)

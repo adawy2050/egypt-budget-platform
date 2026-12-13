@@ -50,3 +50,20 @@ def test_ui_data_rich_sections():
 if __name__=="__main__":
     for n,f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok",n)
+
+def test_gdp_not_double_counted():
+    cairo=dict(D["gdp"]["Cairo"])[2020]
+    nat=dict(D["gdp"]["Total Egypt (national total)"])[2020]
+    assert abs(cairo-1876649.8)<1 and abs(cairo/nat-0.2832)<0.001
+    inst=sum(D["gdp_institutional"]["Cairo"]["2020"].values())
+    act=sum(D["gdp_activity"]["Cairo"]["2020"].values())
+    assert abs(inst-cairo)<2  # institutional sectors sum to total
+    assert abs(act-D["gdp_institutional"]["Cairo"]["2020"]["المشروعات غير المالية"])<2
+def test_linked_sections_data():
+    assert len(D["investments_sector"])>=27
+    assert D["gov_budget_chapters"]["Cairo"]["2017"]["interest"]>0
+    html=(pathlib.Path(__file__).parent.parent/"index.html").read_text(encoding="utf-8")
+    for m in ("scatterBox","govDebtBars","instStack","actAllBars","28.3%"):
+        assert m in html, m
+    for bad in ("▶","⏸","٪"):
+        assert bad not in html, bad

@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);
- font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+ font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
  background-image:radial-gradient(#d9cdaa 1px,transparent 1px);background-size:26px 26px}
 .wrap{max-width:1240px;margin:auto;padding:0 22px;position:relative}
@@ -23,7 +23,7 @@ a{color:var(--teal)}
 .mast{border-bottom:3px double var(--ink);padding:26px 0 18px}
 .mast .kicker{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
  font-size:13px;letter-spacing:.02em;color:var(--ink2);border-bottom:1px solid var(--line2);padding-bottom:8px}
-.mast h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6.2vw,72px);
+.mast h1{font-family:"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,serif;font-size:clamp(38px,6.2vw,72px);
  line-height:1.12;margin:18px 0 6px;font-weight:700}
 .mast h1 em{color:var(--rust);font-style:normal}
 .mast .lede{font-size:clamp(16px,2vw,20px);color:var(--ink2);max-width:820px;margin:0}
@@ -31,7 +31,7 @@ a{color:var(--teal)}
  border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
 .figures div{padding:14px 16px;border-inline-start:1px solid var(--line)}
 .figures div:first-child{border-inline-start:0}
-.figures b{font-family:Georgia,serif;font-size:clamp(24px,3.4vw,38px);display:block;line-height:1.1}
+.figures b{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;font-size:clamp(24px,3.4vw,38px);display:block;line-height:1.1}
 .figures span{font-size:13px;color:var(--ink2)}
 nav.toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 nav.toc a{color:var(--ink);text-decoration:none;border:1px solid var(--line2);
@@ -53,8 +53,8 @@ input[type=range]{accent-color:var(--rust);width:130px}
 /* ---------- sections ---------- */
 section{padding:34px 0 6px}
 .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:8px}
-.sec-head .no{font-family:Georgia,serif;font-size:15px;color:var(--rust);font-weight:700}
-.sec-head h2{font-family:Georgia,serif;font-size:clamp(24px,3.4vw,36px);margin:0}
+.sec-head .no{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;font-size:15px;color:var(--rust);font-weight:700}
+.sec-head h2{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;font-size:clamp(24px,3.4vw,36px);margin:0}
 .sec-head p{margin:0;color:var(--ink2);font-size:15px}
 .panel{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
  padding:20px 22px;margin:18px 0}
@@ -78,13 +78,13 @@ svg.chart text{font-family:inherit}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:#f6f1e5;
  padding:10px 14px;border-radius:6px;font-size:13.5px;line-height:1.7;opacity:0;
  transition:opacity .12s;max-width:340px;z-index:5;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
-.tip b{font-family:Georgia,serif}
+.tip b{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif}
 .chartbox{position:relative}
 .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;
  border-top:1px solid var(--line);margin-top:14px}
 .readout div{padding:12px 14px;border-inline-start:1px solid var(--line)}
 .readout div:first-child{border-inline-start:0}
-.readout b{font-family:Georgia,serif;font-size:22px;display:block}
+.readout b{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;font-size:22px;display:block}
 .readout span{font-size:13px;color:var(--ink2)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}.figures{grid-template-columns:1fr 1fr}}
@@ -112,7 +112,7 @@ tr:hover td{background:#faf4e3}
 .cols{columns:2;column-gap:36px}
 @media(max-width:900px){.cols{columns:1}}
 footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;color:var(--ink2);font-size:14px}
-.big-year{font-family:Georgia,serif;font-size:44px;color:var(--rust);line-height:1}
+.big-year{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;font-size:44px;color:var(--rust);line-height:1}
 
 /* ---------- v3 motion & colour ---------- */
 .mast{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 58%,#0d5c5c 100%);
@@ -152,11 +152,22 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
  border:0;background:linear-gradient(120deg,var(--rust),var(--gold));color:#fff;
  box-shadow:0 10px 20px -10px rgba(199,80,43,.8)}
 .playbtn:hover{filter:brightness(1.08)}
-.yearbanner{font-family:Georgia,serif;font-size:30px;color:var(--rust);min-width:110px;text-align:center}
+.yearbanner{font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif;font-size:30px;color:var(--rust);min-width:110px;text-align:center}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
  .series-line,#heroLine path{stroke-dashoffset:0}.reveal{opacity:1;transform:none}}
 @media print{.bar,nav.toc,.btn{display:none}body::before{display:none}}
+
+/* ---------- v4 linked governorates & sectors ---------- */
+.scatter-dot{cursor:pointer;transition:r .2s}.scatter-dot:hover{r:11}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
+.legend-row i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.stackbar{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line2);margin:8px 0}
+.stackbar div{transition:width .8s ease;min-width:0}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.kpi{background:linear-gradient(150deg,var(--navy),var(--navy2));color:#f3ecd9;border-radius:10px;padding:16px 18px}
+.kpi b{font-size:26px;display:block;color:var(--gold)}
+.kpi span{font-size:13.5px;color:#ddd3ba}
 </style>
 </head>
 <body>
@@ -172,7 +183,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
  <nav class="toc">
   <a href="#core">المالية العامة</a><a href="#mix">تركيب المصروفات والإيرادات</a>
   <a href="#gdp">نسب الناتج</a><a href="#gov">المحافظات</a>
-  <a href="#explore">مستكشف البيانات</a><a href="#sources">المصادر والتحذيرات</a><a href="media/intro.mp4">▶ الفيديو التعريفي</a>
+  <a href="#link">الاستثمار والدين والمحافظات</a><a href="#sectors">الناتج حسب القطاعات</a><a href="#explore">مستكشف البيانات</a><a href="#sources">المصادر والتحذيرات</a><a href="media/intro.mp4">الفيديو التعريفي</a>
  </nav>
 </header>
 </div>
@@ -195,7 +206,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 <div class="wrap">
 
 <section id="core">
- <div class="sec-head"><span class="no">٠١</span><h2>المالية العامة سنة بسنة</h2>
+ <div class="sec-head"><span class="no">01</span><h2>المالية العامة سنة بسنة</h2>
  <p>مرّر المؤشر فوق الرسم لقراءة أي سنة. اختر المؤشرات من الأزرار.</p></div>
  <div class="panel">
   <div class="chips" id="coreChips"></div>
@@ -204,14 +215,14 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
     <button data-scale="log" class="on">لوغاريتمي — يرى النمو عبر العقود</button>
     <button data-scale="lin">خطي — يرى الحجم الفعلي</button>
    </div></div>
-  <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0"><button class="playbtn" id="playBtn">▶ شغّل رحلة السنوات</button><div class="yearbanner" id="playYear"></div><span class="note">يتحرك المؤشر سنة بسنة من 1969 إلى اليوم — اضغط مجدداً للإيقاف.</span></div><div class="chartbox" id="coreBox"></div>
+  <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0"><button class="playbtn" id="playBtn">شغّل رحلة السنوات</button><div class="yearbanner" id="playYear"></div><span class="note">يتحرك المؤشر سنة بسنة من 1969 إلى اليوم — اضغط مجدداً للإيقاف.</span></div><div class="chartbox" id="coreBox"></div>
   <div class="readout" id="coreReadout"></div>
   <p class="note" id="coreNote"></p>
  </div>
 </section>
 
 <section id="mix">
- <div class="sec-head"><span class="no">٠٢</span><h2>أين يذهب المال، ومن أين يأتي</h2>
+ <div class="sec-head"><span class="no">02</span><h2>أين يذهب المال، ومن أين يأتي</h2>
  <p>تركيب المصروفات والإيرادات في سنة تختارها، وحصصها عبر الزمن.</p></div>
  <div class="panel">
   <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">
@@ -235,7 +246,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 <section id="gdp">
- <div class="sec-head"><span class="no">٠٣</span><h2>الموازنة كنسبة من الناتج المحلي</h2>
+ <div class="sec-head"><span class="no">03</span><h2>الموازنة كنسبة من الناتج المحلي</h2>
  <p>النسب كما طُبعت في الوثائق الرسمية، بلا إعادة حساب.</p></div>
  <div class="panel">
   <div class="chips" id="gdpChips"></div>
@@ -245,8 +256,8 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 <section id="gov">
- <div class="sec-head"><span class="no">٠٤</span><h2>المحافظات: الناتج والاستثمار</h2>
- <p>ناتج المحافظات منشور رسمياً 2012/13–2020/21 فقط. قارن محافظتين.</p></div>
+ <div class="sec-head"><span class="no">04</span><h2>المحافظات: الناتج والاستثمار</h2>
+ <p>ناتج المحافظات منشور رسمياً 2012/13–2020/21 فقط، أما الاستثمارات فممتدة حتى 2025/26. قارن محافظتين.</p></div>
  <div class="panel">
   <div style="display:flex;gap:14px;flex-wrap:wrap">
    <div class="field"><label>المحافظة الأولى</label><select id="govA"></select></div>
@@ -268,8 +279,83 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
  </div>
 </section>
 
+
+<section id="link">
+ <div class="sec-head"><span class="no">05</span><h2>ربط الاستثمار والدين بالمحافظات</h2>
+ <p>أين يذهب الاستثمار مقارنة بحجم ناتج كل محافظة، وأين تُقيَّد خدمة الدين.</p></div>
+ <div class="panel">
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
+   <div class="field"><label>سنة الربط (ناتج واستثمار معاً)</label>
+    <select id="linkYear"><option value="2020">2020/21</option><option value="2019">2019/20</option></select></div>
+   <div class="field"><label>المحافظة المميزة</label><select id="linkGov"></select></div>
+  </div>
+  <div class="kpi-grid" id="linkKpis"></div>
+  <h3>حصة المحافظة من الناتج الوطني مقابل استثمارها كنسبة من ناتجها</h3>
+  <p class="sub">كل نقطة محافظة. مرّر فوقها لقراءتها، واضغطها لتمييزها في كل الأقسام أدناه.
+  الاستثمار خطة معتمدة من خطة المواطن، والناتج منشور رسمياً حتى 2020/21 فقط،
+  فسنوات الربط المتاحة سنتان فقط ومعلنة كما هي.</p>
+  <div class="chartbox" id="scatterBox"></div>
+  <div class="grid2">
+   <div><h3 id="invSecTitle"></h3><p class="sub">استثمار خطة المواطن حسب القطاع، أحدث سنة متاحة للمحافظة المميزة.</p>
+    <div id="invSecBars"></div></div>
+   <div><h3>أعلى المحافظات استثماراً نسبة إلى ناتجها</h3><p class="sub" id="invRatioSub"></p>
+    <div id="invRatioBars"></div></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>خدمة الدين: وطنياً، وما يُقيَّد منها على المحافظات</h3>
+  <p class="sub">الفوائد وسداد القروض والاقتراض الإجمالي على مستوى قطاع الموازنة كله،
+  بالعملة والحالة والنطاق المختارين أعلى الصفحة.</p>
+  <div class="chartbox" id="debtBox"></div>
+  <div class="readout" id="debtReadout"></div>
+  <div class="warn"><b>تنبيه قراءة مهم:</b> لا يوجد في المصادر الرسمية المرقمنة رصيد دين
+  لكل محافظة. ما يظهر أدناه هو الفوائد وسداد القروض <b>المقيدة في أبواب موازنة جهات
+  المحافظات</b> في الموازنة المعتمدة 2007/08–2017/18، وهي مبالغ صغيرة لأن الدين السيادي
+  يُقيَّد مركزياً في قطاع الموازنة، لا على المحافظات. الخلط بينهما خطأ، لذلك فُصلا هنا.</div>
+  <div class="grid2">
+   <div><h3 id="govDebtTitle"></h3><p class="sub">فوائد زائد سداد قروض مقيدة على جهات المحافظة، أحدث سنة متاحة 2017/18.</p>
+    <div id="govDebtBars"></div></div>
+   <div><h3 id="govChapTitle"></h3><p class="sub">أبواب موازنة المحافظة المميزة عبر السنوات المتاحة.</p>
+    <div class="chartbox" id="govChapBox"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="sectors">
+ <div class="sec-head"><span class="no">06</span><h2>الناتج حسب القطاعات</h2>
+ <p>تفصيل ناتج مصر والمحافظة المميزة: قطاعات مؤسسية، وأنشطة اقتصادية.</p></div>
+ <div class="panel">
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
+   <div class="field"><label>المحافظة أو الإجمالي</label><select id="secGov"></select></div>
+   <div class="field"><label>السنة</label><select id="secYear"></select></div>
+  </div>
+  <div class="kpi-grid" id="secKpis"></div>
+  <h3>القطاعات المؤسسية: من ينتج الناتج</h3>
+  <p class="sub">المشروعات غير المالية والمالية والحكومة العامة والهيئات غير الهادفة للربح وخدم المنازل.
+  مجموعها هو إجمالي ناتج المحافظة كما نُشر.</p>
+  <div class="stackbar" id="instStack"></div>
+  <div class="legend-row" id="instLegend"></div>
+  <div class="grid2">
+   <div><h3>الأنشطة الاقتصادية العشرون</h3>
+    <p class="sub">هذه الأنشطة تجمع إلى قطاع المشروعات غير المالية فقط، لا إلى الناتج كله،
+    والنسب هنا من ذلك القطاع. هذا هو هيكل المصدر الرسمي كما نُشر.</p>
+    <div id="actAllBars"></div></div>
+   <div><h3>تغيّر حصص أكبر الأنشطة بين 2012/13 و2020/21</h3>
+    <p class="sub">نقطة مئوية من قطاع المشروعات غير المالية، للمحافظة أو الإجمالي المختار.</p>
+    <div id="actChangeBars"></div>
+    <h3 style="margin-top:22px">حصص القطاعات المؤسسية عبر السنوات</h3>
+    <div class="chartbox" id="instTrendBox"></div></div>
+  </div>
+  <p class="note">ناتج المحافظات منشور رسمياً 2012/13–2020/21 فقط وبأسعار جارية،
+  وقيمة قناة السويس محسوبة وطنياً وإقليمياً غير موزعة على محافظة، فمجموع المحافظات
+  أقل من الإجمالي الوطني. صُحح في هذه النسخة خطأ سابق كان يجمع طبقات الجدول الثلاث
+  (الأنشطة والقطاعات المؤسسية والإجمالي) فيضاعف الناتج تقريباً؛ القاهرة مثلاً 28.3%
+  من الناتج الوطني في 2020/21 لا 20.1% كما ظهر قبلاً.</p>
+ </div>
+</section>
+
 <section id="explore">
- <div class="sec-head"><span class="no">٠٥</span><h2>مستكشف البيانات</h2>
+ <div class="sec-head"><span class="no">07</span><h2>مستكشف البيانات</h2>
  <p>كل السلاسل المجمّعة في المنصة، قابلة للبحث والتنزيل.</p></div>
  <div class="panel">
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
@@ -284,7 +370,7 @@ nav.toc a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy
 </section>
 
 <section id="sources">
- <div class="sec-head"><span class="no">٠٦</span><h2>المصادر وقواعد القراءة</h2></div>
+ <div class="sec-head"><span class="no">08</span><h2>المصادر وقواعد القراءة</h2></div>
  <div class="panel">
   <div class="warn"><b>ثلاث قواعد قبل أي استنتاج:</b>
   الموازنة المعتمدة ليست الفعلي الأولي وليست الحساب الختامي.
@@ -351,13 +437,17 @@ let coreOn=new Set(["TOT_REV","TOT_EXP","CASH_DEFICIT","TAX_REV","EXP_INTEREST"]
 let gdpOn=new Set(["REV_GDP_PCT","EXP_GDP_PCT","OVERALL_DEFICIT_GDP_PCT"]);
 
 const DATA_URL=location.pathname.includes("/app/")?"../data/platform.json":"data/platform.json";
+function lastRate(table,year){ // carry forward last published rate, labelled in UI
+ const ys=Object.keys(table).map(Number).filter(y=>y<=year);
+ return ys.length?table[Math.max(...ys)]:null;}
 function conv(year,egpM){
  if(CUR==="egp")return egpM;
- const fx=D.usd.fx_egp_per_usd[year];if(!fx)return null;
+ const fx=lastRate(D.usd.fx_egp_per_usd,year);if(!fx)return null;
  if(CUR==="usd_nominal")return egpM/fx;
- const cpi=D.usd.us_cpi[year];if(!cpi)return null;
+ const cpi=lastRate(D.usd.us_cpi,year);if(!cpi)return null;
  return egpM/fx*D.usd.us_cpi[D.usd.base_year]/cpi;
 }
+const CARRY_NOTE="أحدث سنة بلا سعر صرف منشور بعد، فتُحوَّل بسعر صرف السنة السابقة وتعديل تضخم آخر سنة متاحة، وموسومة بذلك هنا لا مقدرة سراً.";
 function unit(){return CUR==="egp"?"جنيه":CUR==="usd_real"?"دولار 2024":"دولار";}
 function fmt(v){
  if(v===null||v===undefined||!isFinite(v))return"—";
@@ -390,7 +480,7 @@ function lineChart(box,series,opts={}){
  const Y=v=>H-m.b-(ty(v)-y0)/(y1-y0)*(H-m.t-m.b);
  let g="";
  for(let i=0;i<=5;i++){const yv=y0+(y1-y0)*i/5,yy=H-m.b-(yv-y0)/(y1-y0)*(H-m.t-m.b);
-  const lab=log?fmt(Math.pow(10,yv)):(opts.pct?yv.toFixed(1)+"٪":fmt(yv));
+  const lab=log?fmt(Math.pow(10,yv)):(opts.pct?yv.toFixed(1)+"%":fmt(yv));
   g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/>
       <text class="tick" x="${W-m.r}" y="${yy-5}" text-anchor="end">${esc(lab)}</text>`;}
  const step=(x1-x0)>40?10:(x1-x0)>18?5:2;
@@ -422,8 +512,8 @@ function lineChart(box,series,opts={}){
  box._showYear=year=>{
   const rows=series.map((s,i)=>{
    const p=s.pts.find(q=>q[0]===year);if(!p)return"";
-   return `<div><span style="color:${s.color||PALETTE[i%PALETTE.length]}">●</span>
-    ${esc(s.name)}: <b>${opts.pct?p[1].toFixed(2)+"٪":fmt(p[1])}</b></div>`;}).join("");
+   return `<div><span style="color:${s.color||PALETTE[i%PALETTE.length]}">•</span>
+    ${esc(s.name)}: <b>${opts.pct?p[1].toFixed(2)+"%":fmt(p[1])}</b></div>`;}).join("");
   if(!rows){tip.style.opacity=0;hl.style.opacity=0;return false;}
   hl.setAttribute("x1",X(year));hl.setAttribute("x2",X(year));hl.style.opacity=.6;
   tip.innerHTML=`<b>${year}/${String(year+1).slice(2)}</b>${rows}`;tip.style.opacity=1;
@@ -437,8 +527,8 @@ function lineChart(box,series,opts={}){
   const year=Math.round(x0+(vx-m.l)/(W-m.l-m.r)*(x1-x0));
   const rows=series.map((s,i)=>{
    const p=s.pts.find(q=>q[0]===year);if(!p)return"";
-   return `<div><span style="color:${s.color||PALETTE[i%PALETTE.length]}">●</span>
-    ${esc(s.name)}: <b>${opts.pct?p[1].toFixed(2)+"٪":fmt(p[1])}</b></div>`;}).join("");
+   return `<div><span style="color:${s.color||PALETTE[i%PALETTE.length]}">•</span>
+    ${esc(s.name)}: <b>${opts.pct?p[1].toFixed(2)+"%":fmt(p[1])}</b></div>`;}).join("");
   if(!rows){tip.style.opacity=0;hl.style.opacity=0;return;}
   hl.setAttribute("x1",X(year));hl.setAttribute("x2",X(year));hl.style.opacity=.45;
   tip.innerHTML=`<b>${year}/${String(year+1).slice(2)}</b>${rows}`;
@@ -476,8 +566,8 @@ function renderCore(){
   return [fmt(l[1]),`${s.name} — ${l[0]}/${String(l[0]+1).slice(2)}، وكانت ${fmt(f[1])} في ${f[0]}`];});
  readout($("coreReadout"),items);
  $("coreNote").innerHTML=`<b>${STATUS_AR[st]||st} — ${SCOPE_AR[sc]||sc}.</b>
-  القيم بـ${CUR_AR[CUR]}.`+(CUR==="egp"?"":" السنوات بلا سعر صرف أو مؤشر أسعار منشور محذوفة ومعلنة، لا مقدرة.");
- renderMix();renderShares();renderGdp();renderTable();
+  القيم بـ${CUR_AR[CUR]}.`+(CUR==="egp"?"":" "+CARRY_NOTE);
+ renderMix();renderShares();renderGdp();renderTable();if($("linkGov").value){renderLink();renderSectors();}
 }
 /* ---- composition ---- */
 function bars(el,rows,total){
@@ -485,7 +575,7 @@ function bars(el,rows,total){
  el.innerHTML=rows.map(r=>`<div class="bar-row">
   <span>${esc(r[0])}</span>
   <span class="track"><span class="fill" style="width:${Math.abs(r[1])/max*100}%;background:${r[2]}"></span></span>
-  <span class="val">${fmt(r[1])}${total?` · ${(r[1]/total*100).toFixed(1)}٪`:""}</span></div>`).join("")
+  <span class="val">${fmt(r[1])}${total?` · ${(r[1]/total*100).toFixed(1)}%`:""}</span></div>`).join("")
   ||'<p class="note">لا بيانات لهذه السنة في هذا الاختيار.</p>';
 }
 function renderMix(){
@@ -514,7 +604,7 @@ function renderShares(){
    const share=p[1]/tot.get(y);if(share<=0)return;
    const h=share*(H-m.t-m.b);
    g+=`<rect class="share-rect" style="animation-delay:${i*0.03}s" x="${x+1}" y="${H-m.b-acc-h}" width="${Math.max(bw-2,1)}" height="${h}"
-        fill="${PALETTE[j]}"><title>${y} — ${c[1]}: ${(share*100).toFixed(1)}٪</title></rect>`;
+        fill="${PALETTE[j]}"><title>${y} — ${c[1]}: ${(share*100).toFixed(1)}%</title></rect>`;
    acc+=h;});
   if(y%5===0)g+=`<text class="tick" x="${x+bw/2}" y="${H-16}" text-anchor="middle">${y}</text>`;
  });
@@ -532,7 +622,7 @@ function renderGdp(){
  lineChart($("gdpBox"),series,{pct:true,h:380});
  readout($("gdpReadout"),series.slice(0,4).map(s=>{
   const l=s.pts[s.pts.length-1];
-  return [l[1].toFixed(2)+"٪",`${s.name} — ${l[0]}/${String(l[0]+1).slice(2)}`];}));
+  return [l[1].toFixed(2)+"%",`${s.name} — ${l[0]}/${String(l[0]+1).slice(2)}`];}));
 }
 /* ---- governorates ---- */
 function govPts(g,m){
@@ -578,6 +668,147 @@ function renderAct(g){
  $("actTitle").textContent=`أنشطة ${govName(g)} — ${y}/${String(y+1).slice(2)}`;
  bars($("actBars"),rows.map((r,i)=>[r[0],r[1],PALETTE[i%PALETTE.length]]),total);
 }
+
+/* ---- v4: linked investments, debt, sectors ---- */
+const REGIONS=["Total Greater Cairo region","Total Central Upper Egypt","Total Suez Canal region",
+ "Total Alexandria region","Total North Upper Egypt region","Total South Upper Egypt","Total Delta region"];
+function gdpAt(g,y){const p=(D.gdp[g]||[]).find(q=>q[0]===y);return p?p[1]:null;}
+function invTotalAt(g,y){const s=(D.investments_sector[g]||{})[y];
+ return s?Object.values(s).reduce((a,b)=>a+b,0):null;}
+function renderLink(){
+ const y=+$("linkYear").value,hl=$("linkGov").value;
+ const nat=gdpAt("Total Egypt (national total)",y);
+ const rows=Object.keys(D.gdp).filter(g=>!g.startsWith("Total"))
+  .map(g=>{const gd=gdpAt(g,y),inv=invTotalAt(g,y);
+   return gd&&inv?{g,gd,inv,share:gd/nat*100,ratio:inv/gd*100}:null;})
+  .filter(Boolean).sort((a,b)=>b.share-a.share);
+ const top=rows[0],hi=[...rows].sort((a,b)=>b.ratio-a.ratio)[0];
+ const me=rows.find(r=>r.g===hl);
+ $("linkKpis").innerHTML=[
+  [top.share.toFixed(1)+"%",`حصة ${govName(top.g)} من الناتج الوطني ${y}/${String(y+1).slice(2)}`],
+  [hi.ratio.toFixed(1)+"%",`أعلى استثمار نسبة إلى الناتج: ${govName(hi.g)}`],
+  [me?me.ratio.toFixed(1)+"%":"—",`استثمار ${govName(hl)} نسبة إلى ناتجها`],
+  [fmt(conv(y,rows.reduce((a,r)=>a+r.inv,0))),`مجموع استثمار خطة المواطن للمحافظات ${y}/${String(y+1).slice(2)}`]
+ ].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+ // scatter
+ const W=1120,H=440,m={t:30,r:40,b:56,l:40};
+ const xmax=Math.max(...rows.map(r=>r.share))*1.12,ymax=Math.max(...rows.map(r=>r.ratio))*1.18;
+ const X=v=>m.l+v/xmax*(W-m.l-m.r),Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+ let g="";
+ for(let i=0;i<=5;i++){const yv=ymax*i/5;
+  g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(yv)}" y2="${Y(yv)}"/>
+      <text class="tick" x="${W-m.r}" y="${Y(yv)-5}" text-anchor="end">${yv.toFixed(0)}%</text>`;
+  const xv=xmax*i/5;
+  g+=`<text class="tick" x="${X(xv)}" y="${H-30}" text-anchor="middle">${xv.toFixed(0)}%</text>`;}
+ g+=`<text class="tick" x="${W/2}" y="${H-8}" text-anchor="middle">حصة المحافظة من الناتج الوطني</text>
+     <text class="tick" x="${W-m.r}" y="18" text-anchor="end">الاستثمار كنسبة من ناتج المحافظة</text>`;
+ rows.forEach((r,i)=>{
+  const c=r.g===hl?"#c7502b":PALETTE[i%PALETTE.length];
+  g+=`<circle class="scatter-dot" data-gov="${esc(r.g)}" cx="${X(r.share)}" cy="${Y(r.ratio)}"
+       r="${r.g===hl?10:7}" fill="${c}" fill-opacity=".82" stroke="#fffdf7" stroke-width="1.6">
+       <title>${esc(govName(r.g))}: حصة ناتج ${r.share.toFixed(1)}%، استثمار ${r.ratio.toFixed(1)}% من ناتجها، ${fmt(conv(y,r.inv))}</title></circle>`;
+  if(r.share>3||r.ratio>ymax*0.62||r.g===hl)
+   g+=`<text class="tick" x="${X(r.share)+12}" y="${Y(r.ratio)+4}" font-weight="700">${esc(govName(r.g))}</text>`;});
+ $("scatterBox").innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+ $("scatterBox").querySelectorAll("[data-gov]").forEach(el=>el.onclick=()=>{
+  $("linkGov").value=el.dataset.gov;$("secGov").value=el.dataset.gov;
+  renderLink();renderSectors();});
+ // investment by sector, latest year for highlighted gov
+ const ys=Object.keys(D.investments_sector[hl]||{}).map(Number).sort((a,b)=>a-b);
+ const ly=ys[ys.length-1],sec=(D.investments_sector[hl]||{})[ly]||{};
+ const srows=Object.entries(sec).map(([k,v])=>[k,conv(ly,v)]).filter(r=>r[1]!==null)
+  .sort((a,b)=>b[1]-a[1]);
+ $("invSecTitle").textContent=`استثمار ${govName(hl)} حسب القطاع — ${ly}/${String(ly+1).slice(2)}`;
+ bars($("invSecBars"),srows.map((r,i)=>[r[0],r[1],PALETTE[i%PALETTE.length]]),
+      srows.reduce((a,r)=>a+r[1],0));
+ $("invRatioSub").textContent=`خطة المواطن ${y}/${String(y+1).slice(2)} مقسومة على ناتج المحافظة المنشور في السنة نفسها.`;
+ const rr=[...rows].sort((a,b)=>b.ratio-a.ratio).slice(0,12);
+ const rmax=rr[0].ratio;
+ $("invRatioBars").innerHTML=rr.map(r=>`<div class="bar-row ${r.g===hl?"hl":""}">
+   <span>${esc(govName(r.g))}</span>
+   <span class="track"><span class="fill" style="width:${r.ratio/rmax*100}%"></span></span>
+   <span class="val">${r.ratio.toFixed(1)}%</span></div>`).join("");
+ renderDebt(hl);
+}
+function renderDebt(hl){
+ const st=$("status").value,sc=$("scope").value,a=+$("y0").value,b=+$("y1").value;
+ const codes=[["EXP_INTEREST","الفوائد"],["DEBT_REPAYMENT_CH8","سداد القروض"],
+              ["BORROWING_GROSS","الاقتراض الإجمالي"],["NET_BORROWING","صافي الاقتراض"]];
+ const series=codes.map((c,i)=>({name:c[1],color:PALETTE[(i+1)%PALETTE.length],
+  pts:pts(c[0],st,sc).filter(p=>p[0]>=Math.max(a,2005)&&p[0]<=b&&p[1]>0)}))
+  .filter(s=>s.pts.length>1);
+ lineChart($("debtBox"),series,{log:true,h:400,area:series.length<=2});
+ readout($("debtReadout"),series.map(s=>{const l=s.pts[s.pts.length-1];
+  return [fmt(l[1]),`${s.name} — ${l[0]}/${String(l[0]+1).slice(2)}`];}));
+ // governorate-booked chapters, latest year 2017
+ const y=2017;
+ const rows=Object.entries(D.gov_budget_chapters)
+  .filter(([g])=>!["6th of October","Helwan"].includes(g))
+  .map(([g,ys])=>{const c=ys[y]||{};
+   return {g,v:(c.interest||0)+(c.debt_repayment||0),exp:c.total_exp||0};})
+  .filter(r=>r.v>0).sort((a,b)=>b.v-a.v).slice(0,12);
+ $("govDebtTitle").textContent="فوائد وسداد قروض مقيدة على المحافظات — 2017/18";
+ const mx=rows[0].v;
+ $("govDebtBars").innerHTML=rows.map(r=>`<div class="bar-row ${r.g===hl?"hl":""}">
+   <span>${esc(govName(r.g))}</span>
+   <span class="track"><span class="fill" style="width:${r.v/mx*100}%;background:#7a4a8a"></span></span>
+   <span class="val">${fmt(conv(y,r.v))}${r.exp?` · ${(r.v/r.exp*100).toFixed(1)}% من مصروفاتها`:""}</span></div>`).join("");
+ const ch=D.gov_budget_chapters[hl]||{};
+ const mk=(key,name,color)=>({name,color,pts:Object.entries(ch)
+   .filter(([,c])=>c[key]!==undefined)
+   .map(([yy,c])=>[+yy,conv(+yy,c[key])]).filter(p=>p[1]!==null&&p[1]>0)
+   .sort((p,q)=>p[0]-q[0])});
+ $("govChapTitle").textContent=`أبواب موازنة ${govName(hl)} المقيدة عليها`;
+ lineChart($("govChapBox"),[mk("wages","الأجور",PALETTE[0]),
+  mk("investment_ch6","الاستثمارات باب سادس",PALETTE[2]),
+  mk("interest","الفوائد",PALETTE[4]),
+  mk("debt_repayment","سداد القروض",PALETTE[1])].filter(s=>s.pts.length>1),
+  {log:true,h:330});
+}
+function renderSectors(){
+ const g=$("secGov").value,y=+$("secYear").value;
+ const inst=(D.gdp_institutional[g]||{})[y]||{};
+ const act=(D.gdp_activity[g]||{})[y]||{};
+ const tot=gdpAt(g,y)||Object.values(inst).reduce((a,b)=>a+b,0);
+ const instRows=Object.entries(inst).sort((a,b)=>b[1]-a[1]);
+ const actTot=Object.values(act).reduce((a,b)=>a+b,0);
+ const actRows=Object.entries(act).sort((a,b)=>b[1]-a[1]);
+ $("secKpis").innerHTML=[
+  [fmt(conv(y,tot)),`إجمالي ناتج ${govName(g)} ${y}/${String(y+1).slice(2)}`],
+  [instRows.length?(instRows[0][1]/tot*100).toFixed(1)+"%":"—",
+   instRows.length?`حصة ${instRows[0][0]} من الناتج`:""],
+  [actRows.length?esc(actRows[0][0]):"—",
+   actRows.length?`أكبر نشاط، ${(actRows[0][1]/actTot*100).toFixed(1)}% من المشروعات غير المالية`:""],
+  [actRows.length+" نشاطاً","أنشطة اقتصادية مفصلة في المصدر الرسمي"]
+ ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("");
+ $("instStack").innerHTML=instRows.map((r,i)=>
+  `<div style="width:${r[1]/tot*100}%;background:${PALETTE[i%PALETTE.length]}"
+    title="${esc(r[0])}: ${(r[1]/tot*100).toFixed(1)}%"></div>`).join("");
+ $("instLegend").innerHTML=instRows.map((r,i)=>
+  `<span><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(r[0])} ${(r[1]/tot*100).toFixed(1)}% · ${fmt(conv(y,r[1]))}</span>`).join("");
+ bars($("actAllBars"),actRows.map((r,i)=>[r[0],conv(y,r[1]),PALETTE[i%PALETTE.length]])
+   .filter(r=>r[1]!==null),conv(y,actTot));
+ // change in activity shares 2012 -> 2020
+ const a0=(D.gdp_activity[g]||{})[2012]||{},a1=(D.gdp_activity[g]||{})[2020]||{};
+ const t0=Object.values(a0).reduce((x,z)=>x+z,0),t1=Object.values(a1).reduce((x,z)=>x+z,0);
+ const ch=Object.keys(a1).map(k=>[k,((a1[k]||0)/t1-(a0[k]||0)/t0)*100])
+  .sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])).slice(0,10);
+ const cmx=Math.max(...ch.map(r=>Math.abs(r[1])),1);
+ $("actChangeBars").innerHTML=ch.map(r=>`<div class="bar-row">
+   <span>${esc(r[0])}</span>
+   <span class="track"><span class="fill" style="width:${Math.abs(r[1])/cmx*100}%;
+     background:${r[1]>=0?"#0e7c7b":"#c7502b"}"></span></span>
+   <span class="val">${r[1]>=0?"+":""}${r[1].toFixed(1)} نقطة</span></div>`).join("");
+ // institutional shares trend
+ const years=Object.keys(D.gdp_institutional[g]||{}).map(Number).sort((a,b)=>a-b);
+ const names=[...new Set(years.flatMap(yy=>Object.keys(D.gdp_institutional[g][yy])))];
+ const series=names.map((n,i)=>({name:n,color:PALETTE[i%PALETTE.length],
+  pts:years.map(yy=>{const d=D.gdp_institutional[g][yy];
+   const t=Object.values(d).reduce((x,z)=>x+z,0);
+   return d[n]!==undefined?[yy,d[n]/t*100]:null;}).filter(Boolean)}))
+  .filter(s=>s.pts.length>1);
+ lineChart($("instTrendBox"),series,{pct:true,h:300});
+}
 /* ---- explorer table + downloads ---- */
 function currentRows(){
  const st=$("status").value,sc=$("scope").value,q=$("q").value.trim();
@@ -590,7 +821,7 @@ function currentRows(){
    if(p[0]<+$("y0").value||p[0]>+$("y1").value)continue;
    const v=isPct?p[1]:conv(p[0],p[1]);
    if(v===null)continue;
-   rows.push([p[0],label(code),code,v,isPct?"٪ من الناتج":unit()]);
+   rows.push([p[0],label(code),code,v,isPct?"% من الناتج":unit()]);
   }
  }
  return rows.sort((a,b)=>b[0]-a[0]||a[1].localeCompare(b[1],"ar"));
@@ -602,7 +833,7 @@ function renderTable(){
  $("tbl").innerHTML="<tr><th>السنة المالية</th><th>المؤشر</th><th>الرمز</th><th>القيمة</th><th>الوحدة</th></tr>"+
   rows.slice(0,400).map(r=>`<tr><td>${r[0]}/${String(r[0]+1).slice(2)}</td><td>${esc(r[1])}</td>
    <td dir="ltr" style="text-align:left">${esc(r[2])}</td>
-   <td>${r[4].startsWith("٪")?r[3].toFixed(2):fmt(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("");
+   <td>${r[4].startsWith("%")?r[3].toFixed(2):fmt(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("");
 }
 function download(name,text,type){
  const a=document.createElement("a");
@@ -652,7 +883,19 @@ fetch(DATA_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).t
   download("egypt-budget-selection.csv","\ufeff"+csv,"text/csv;charset=utf-8");};
  $("dlJson").onclick=()=>download("egypt-budget-platform.json",
   JSON.stringify(D,null,1),"application/json");
- renderCore();renderGov();
+ const linkGovs=govs.filter(g=>D.investments_sector[g]);
+ $("linkGov").innerHTML=linkGovs.map(g=>`<option value="${esc(g)}">${esc(govName(g))}</option>`).join("");
+ $("linkGov").value=linkGovs.includes("Cairo")?"Cairo":linkGovs[0];
+ const secGovs=["Total Egypt (national total)",...REGIONS,...govs];
+ $("secGov").innerHTML=secGovs.map(g=>`<option value="${esc(g)}">${g.startsWith("Total Egypt")?"إجمالي مصر":esc(govName(g))}</option>`).join("");
+ $("secGov").value="Cairo";
+ $("secYear").innerHTML=Object.keys(d.gdp_activity["Cairo"]||{}).sort()
+  .map(y=>`<option value="${y}">${y}/${String(+y+1).slice(2)}</option>`).join("");
+ $("secYear").value="2020";
+ ["linkYear","linkGov"].forEach(id=>$(id).addEventListener("change",()=>{
+   if(id==="linkGov")$("secGov").value=$(id).value;renderLink();renderSectors();}));
+ ["secGov","secYear"].forEach(id=>$(id).addEventListener("change",renderSectors));
+ renderCore();renderGov();renderLink();renderSectors();
  // animated hero line: real-USD expenditures path
  const hp=exp.filter(p=>p[1]>0),lx=hp.map(p=>Math.log10(p[1]));
  const mn=Math.min(...lx),mx=Math.max(...lx);
@@ -676,12 +919,12 @@ fetch(DATA_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).t
  let playing=null;
  $("playBtn").onclick=()=>{
   if(playing){clearInterval(playing);playing=null;
-   $("playBtn").textContent="▶ شغّل رحلة السنوات";return;}
+   $("playBtn").textContent="شغّل رحلة السنوات";return;}
   const box=$("coreBox");if(!box._years)return;
   let y=box._years[0];
-  $("playBtn").textContent="⏸ إيقاف";
+  $("playBtn").textContent="إيقاف";
   const tick=()=>{ if(y>box._years[1]){clearInterval(playing);playing=null;
-     $("playBtn").textContent="▶ شغّل رحلة السنوات";return;}
+     $("playBtn").textContent="شغّل رحلة السنوات";return;}
     if(box._showYear(y))$("playYear").textContent=y+"/"+String(y+1).slice(2);
     y++;};
   tick();playing=setInterval(tick,260);};
