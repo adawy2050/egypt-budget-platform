@@ -72,10 +72,21 @@ def test_animated_governorate_circles():
     for name in ("index.html","app/index.html"):
         html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
         for marker in ("bubbleBox","bubbleMetric","bubblePlay","bubbleRange",
-                       "GOV_POS","renderBubbles","دوائر تتحرك مع السنين",
+                       "GOV_MAP","renderBubbles","دوائر تتحرك مع السنين",
                        "2012/13–2020/21","2019/20–2025/26"):
             assert marker in html,(name,marker)
     govs=[g for g in D["gdp"] if not g.startswith("Total")]
     assert len(govs)==27
     assert all(len(D["gdp"][g])==9 for g in govs)  # 2012..2020 published GDP
     assert all(any(p[0]==2025 for p in D["investments"][g]) for g in govs)
+
+
+def test_real_governorate_map_and_polish():
+    for name in ("index.html","app/index.html"):
+        html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
+        assert html.count('"d":"M')==27, name  # 27 real governorate paths
+        for marker in ("Natural Earth 1:10m","ملكية عامة","gov-path",
+                       "mix-blend-mode:multiply","bubble-leader",
+                       "IBM Plex Sans Arabic","--font-head","bubble-layout"):
+            assert marker in html,(name,marker)
+        assert "موضعها التقريبي" not in html and "خريطة دوائر تقريبية" not in html
