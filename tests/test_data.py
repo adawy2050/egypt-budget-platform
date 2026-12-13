@@ -110,3 +110,15 @@ def test_investment_values_over_time():
         assert "scatterBox" not in html and "حصة المحافظة من الناتج الوطني مقابل" not in html
         for m in ("invTrendBox","invTopBars","قيمة الاستثمار في المحافظات عبر السنين"):
             assert m in html,(name,m)
+
+def test_census_va_separate_concept():
+    c=D["census_va_2022_23"]; assert len(c)==27
+    tot=sum(v["gross_value_added_egp_million"] for v in c.values())
+    assert abs(tot-4970524.468)<0.01
+    assert abs(c["Cairo"]["gross_value_added_egp_million"]-1156116.799)<0.01
+    # GDP series still ends 2020: census never spliced onto it
+    assert max(p[0] for v in D["gdp"].values() for p in v)==2020
+    for name in ("index.html","app/index.html"):
+        html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
+        for m in ("censusBars","ليست ناتجاً محلياً للمحافظات","جدول 2-23","renderCensus"):
+            assert m in html,(name,m)

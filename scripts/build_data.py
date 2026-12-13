@@ -105,6 +105,20 @@ gov_budget_chapters = {g: {str(y): {k: v[0] for k, v in d.items()}
                            for y, d in sorted(ys.items())}
                        for g, ys in sorted(gov_chapters.items())}
 
+# --- CAPMAS Sixth Economic Census 2022/2023: gross value added by governorate ---
+# DIFFERENT CONCEPT from MPED governorate GDP: establishment-based GVA at
+# factor cost (production + subsidies - commodity taxes - intermediates),
+# total EGP 4.97tn vs national GDP ~EGP 10.2tn in 2022/23. Never splice onto
+# the GDP series; the site shows it as a separate labelled snapshot.
+census_va={}
+with open(OUT.parent/"census_va_2022_23.csv",newline="",encoding="utf-8") as fh:
+    for r in csv.DictReader(fh):
+        census_va[r["governorate_en"]]={"establishments":int(r["establishments"]),
+          "production_egp_million":float(r["production_egp_million"]),
+          "gross_value_added_egp_million":float(r["gross_value_added_egp_million"])}
+assert len(census_va)==27
+assert abs(sum(v["gross_value_added_egp_million"] for v in census_va.values())-4970524.468)<0.01
+
 # --- USD conversion series (in git: data/usd_conversion.csv) ---
 # fx: Egypt official exchange rate EGP/US$ period average (WB PA.NUS.FCRF);
 # cpi: US CPI 2010=100 (WB FP.CPI.TOTL). Real USD = constant 2024 dollars:
@@ -143,6 +157,7 @@ data = {
   "gdp_institutional": gdp_institutional, "investments": investments,
   "investments_sector": investments_sector,
   "gov_budget_chapters": gov_budget_chapters,
+  "census_va_2022_23": census_va,
   "usd": usd,
 }
 OUT.parent.mkdir(exist_ok=True)

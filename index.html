@@ -530,8 +530,27 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{
  </div>
 </section>
 
+<section id="census">
+ <div class="sec-head"><span class="no">09</span><h2>بعد 2020: القيمة المضافة للمنشآت 2022/23</h2>
+ <p>بحثنا عن ناتج محافظات بعد 2020/21 فلم نجده منشوراً رسمياً. أقرب صورة رسمية أحدث هي التعداد الاقتصادي السادس، وهي مفهوم مختلف معروض منفصلاً لا امتداداً لسلسلة الناتج.</p></div>
+ <div class="panel">
+  <div class="warn"><b>ليست ناتجاً محلياً للمحافظات.</b> هذه القيمة المضافة الإجمالية لمنشآت التعداد الاقتصادي السادس 2022/23 بتكلفة العوامل (الإنتاج مضافاً إليه المنح والإعانات، مطروحاً منه الضرائب والرسوم السلعية والمستلزمات السلعية والخدمية). مجموعها 4.97 تريليون جنيه، أي نحو نصف الناتج المحلي الوطني المعلن لعام 2022/23 (10.2 تريليون جنيه)، لأنها لا تشمل كل مكونات الحسابات القومية. لا تُجمع ولا تُقارن مباشرة بناتج المحافظات 2012/13–2020/21، ولا تُستخدم نسبةً للاستثمار.</div>
+  <div class="kpi-grid" id="censusKpis"></div>
+  <div class="grid2">
+   <div><h3>القيمة المضافة للمنشآت حسب المحافظة</h3>
+    <p class="sub">ترتيب تنازلي، والحصة من مجموع قيمة التعداد المضافة. القيم بالعملة المختارة أعلى الصفحة بسعر سنة 2022.</p>
+    <div id="censusBars"></div></div>
+   <div><h3>ماذا وجد البحث الرسمي؟</h3>
+    <p class="sub">وزارة التخطيط تنشر «الناتج المحلي الإجمالي وفقاً للمحافظة» ضمن بيانات الحسابات القومية، وآخر سلسلة معلنة للحسابات القومية للمحافظات هي 2012/13–2020/21 (بيان الوزارة، 10 يناير 2023). لا توجد سنة 2021/22 أو أحدث منشورة حتى بحث 13 ديسمبر 2026.</p>
+    <p class="sub">الجهاز المركزي للتعبئة العامة والإحصاء أعلن نتائج التعداد الاقتصادي السادس 2022/23 في أكتوبر 2025، وجدوله 2-23 يعطي القيمة المضافة بالمحافظات، وهو مصدر هذا القسم. بيانات التعداد منشورة على مستوى النشاط الاقتصادي والمحافظة، والغرض المعلن منها بناء الحسابات القومية ورصد الناتج محلياً، لكن الناتج نفسه لم يُنشر بعدها.</p>
+    <p class="sub">لذلك يبقى ناتج المحافظات في المنصة حتى 2020/21، والاستثمارات حتى 2025/26، وهذه لقطة تعداد منفصلة لعام 2022/23. عند نشر التخطيط سنوات أحدث ستُضاف فوراً.</p></div>
+  </div>
+  <p class="note">المصدر: الجهاز المركزي للتعبئة العامة والإحصاء، النتائج النهائية للتعداد الاقتصادي السادس 2022/2023، المجلد الثاني، جدول 2-23 (ص 384–385)، القيمة بالألف جنيه حُوّلت إلى مليون جنيه. مجموع المحافظات يطابق الإجمالي المنشور تماماً (4,970,524.468 مليون جنيه)؛ عدد المنشآت بالمحافظات 3,858,047 مقابل إجمالي منشور 3,858,049، فرق منشأتين غير موزعتين كما نُشر.</p>
+ </div>
+</section>
+
 <section id="explore">
- <div class="sec-head"><span class="no">09</span><h2>مستكشف البيانات</h2>
+ <div class="sec-head"><span class="no">10</span><h2>مستكشف البيانات</h2>
  <p>كل السلاسل المجمّعة في المنصة، قابلة للبحث والتنزيل.</p></div>
  <div class="panel">
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
@@ -546,7 +565,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{
 </section>
 
 <section id="sources">
- <div class="sec-head"><span class="no">10</span><h2>المصادر وقواعد القراءة</h2></div>
+ <div class="sec-head"><span class="no">11</span><h2>المصادر وقواعد القراءة</h2></div>
  <div class="panel">
   <div class="warn"><b>ثلاث قواعد قبل أي استنتاج:</b>
   الموازنة المعتمدة ليست الفعلي الأولي وليست الحساب الختامي.
@@ -748,7 +767,7 @@ function renderCore(){
  readout($("coreReadout"),items);
  $("coreNote").innerHTML=`<b>${STATUS_AR[st]||st} — ${SCOPE_AR[sc]||sc}.</b>
   القيم بـ${CUR_AR[CUR]}.`+(CUR==="egp"?"":" "+CARRY_NOTE);
- renderMix();renderShares();renderGdp();renderTable();if($("linkGov").value){renderLink();renderSectors();}
+ renderMix();renderShares();renderGdp();renderTable();if(window.renderCensus)renderCensus();if($("linkGov").value){renderLink();renderSectors();}
 }
 /* ---- composition ---- */
 function bars(el,rows,total){
@@ -1395,7 +1414,23 @@ fetch(DATA_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).t
  $("linkGov").addEventListener("change",()=>{
    $("secGov").value=$("linkGov").value;renderLink();renderSectors();});
  ["secGov","secYear"].forEach(id=>$(id).addEventListener("change",renderSectors));
- renderCore();renderGov();initBubbles();renderLink();renderSectors();initCentral();
+ 
+function renderCensus(){
+ const rows=Object.entries(D.census_va_2022_23||{})
+  .map(([g,v])=>[g,v.gross_value_added_egp_million,v.establishments])
+  .sort((a,b)=>b[1]-a[1]);
+ const tot=rows.reduce((a,r)=>a+r[1],0);
+ const convRows=rows.map(r=>[govName(r[0]),conv(2022,r[1]),PALETTE[rows.indexOf(r)%PALETTE.length]]);
+ bars($("censusBars"),convRows,conv(2022,tot));
+ const top3=rows.slice(0,3).reduce((a,r)=>a+r[1],0)/tot*100;
+ $("censusKpis").innerHTML=[
+  [fmt(conv(2022,tot)),"مجموع القيمة المضافة للمنشآت 2022/23"],
+  [(rows[0][1]/tot*100).toFixed(1)+"%","حصة القاهرة من قيمة التعداد المضافة"],
+  [top3.toFixed(1)+"%","حصة أكبر ثلاث محافظات (القاهرة والجيزة والإسكندرية)"],
+  ["4.97 / 10.2","تريليون جنيه: قيمة التعداد مقابل الناتج الوطني 2022/23"]
+ ].map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("");
+}
+renderCore();renderGov();initBubbles();renderLink();renderSectors();initCentral();renderCensus();
  // animated hero line: real-USD expenditures path
  const hp=exp.filter(p=>p[1]>0),lx=hp.map(p=>Math.log10(p[1]));
  const mn=Math.min(...lx),mx=Math.max(...lx);
