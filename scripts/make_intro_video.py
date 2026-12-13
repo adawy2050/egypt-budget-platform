@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / "data/platform.json").read_text(encoding="utf-8"))
-W, H, FPS, DUR = 1920, 1080, 30, 52
+W, H, FPS, DUR = 1920, 1080, 30, 60
 NAVY, NAVY2, PAPER, GOLD, TEAL, RUST, INK, CREAM = (
     (16,29,51),(13,60,66),(246,241,229),(209,154,31),(14,124,123),
     (199,80,43),(23,35,59),(243,236,217))
@@ -301,19 +301,51 @@ def scene_sectors(t):
     ar(d,W-120,980,"قيمة مضافة منتجة داخل الحدود بأسعار جارية، لا موازنة محافظة ولا دخل سكان",font(FS,34),(90,100,120))
     return im
 
+
+def scene_debt(t):
+    db=D["debt"]; s=db["external_series"]
+    # animate through external-debt snapshots Dec-2021 .. Jun-2026
+    k=ease(min(t/7.2,1))*(len(s)-1); i=min(int(k),len(s)-2); f=k-i
+    cur={key:(s[i][key]+(s[i+1][key]-s[i][key])*f if s[i][key] is not None and s[i+1][key] is not None else (s[i][key] or s[i+1][key] or 0))
+         for key in ("total","long","short","gdp_pct","short_pct")}
+    label=s[i]["label"] if f<0.5 else s[i+1]["label"]
+    im=bg(NAVY,NAVY2); d=ImageDraw.Draw(im)
+    ar(d,W-120,58,"الدين الداخلي والخارجي",font(FK,68),CREAM)
+    ar(d,W-120,150,"مليار دولار، من البنك المركزي المصري ونشرة دين أجهزة الموازنة",font(FS,36),(221,211,186))
+    ar(d,300,58,label,font(FSB,44),GOLD,anchor="ma")
+    rows=[("إجمالي الدين الخارجي",cur["total"],170),
+          ("طويل الأجل",cur["long"],170),
+          ("قصير الأجل",cur["short"],170),
+          ("الدين الخارجي إلى الناتج",cur["gdp_pct"],50),
+          ("قصير الأجل من الإجمالي",cur["short_pct"],50)]
+    cols=[GOLD,TEAL,RUST,(109,138,58),(176,58,99)]
+    for j,(name,v,mx) in enumerate(rows):
+        y=252+j*82; ar(d,W-120,y,name,font(FSB,38),CREAM)
+        bx0,bx1=300,W-640
+        d.rounded_rectangle([bx0,y+6,bx1,y+52],12,fill=(52,66,88))
+        wdt=(bx1-bx0)*v/mx
+        d.rounded_rectangle([bx1-wdt,y+6,bx1,y+52],12,fill=cols[j])
+        suffix="%" if mx==50 else ""
+        ltr(d,bx0-24,y+2,f"{v:.1f}{suffix}",font(FSB,38),GOLD,anchor="ra")
+    ar(d,W-120,700,"دين أجهزة الموازنة يونيو 2026",font(FK,48),GOLD)
+    ar(d,W-120,772,"المحلي 64.6 من الناتج، والخارجي 17.4، والإجمالي 81.95",font(FS,38),CREAM)
+    ar(d,W-120,842,"أذون الخزانة حتى سنة وحدها 29.9 من الناتج، ومتوسط أجل الإصدار الجديد 1.1 سنة",font(FS,38),CREAM)
+    ar(d,W-120,920,"خدمة الدين الخارجي في السنة المنتهية يونيو 2026 بلغت 38.2 مليار دولار، منها فوائد 7.8",font(FS,38),(221,211,186))
+    return im
+
 def scene_close(t):
     im = bg(NAVY, NAVY2); d = ImageDraw.Draw(im)
     ar(d, W//2, 300, "كل رقم من وثيقة رسمية", font(FK, 92), CREAM, anchor="ma")
     ar(d, W//2, 450, "وكل فجوة معلنة، لا مقدرة", font(FS, 52), (221,211,186), anchor="ma")
     ltr(d, W//2, 620, "adawy2050.github.io/egypt-budget-platform",
         font(FSB, 46), GOLD, anchor="ma")
-    ar(d, W//2, 730, "موسيقى شعبية أصلية مولدة لهذا الفيديو", font(FS, 36),
+    ar(d, W//2, 730, "موسيقى فرعونية هادئة أصلية مولدة لهذا الفيديو", font(FS, 36),
        (180,170,145), anchor="ma")
     return im
 
 SCENES = [(0,5,scene_title),(5,12,scene_lines),(12,19,scene_mix),
           (19,26,scene_govs),(26,33,scene_central),(33,40,scene_inv_gdp),
-          (40,47,scene_sectors),(47,52,scene_close)]
+          (40,47,scene_sectors),(47,55,scene_debt),(55,60,scene_close)]
 def frame(t):
     for a, b, fn in SCENES:
         if a <= t < b:
@@ -439,15 +471,16 @@ def music():
 
 def main():
     wav = ROOT/"media/intro_music.wav"
-    with wave.open(str(wav), "wb") as wf:
-        wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
-        wf.writeframes(music().tobytes())
+    if not wav.exists():  # existing calm pharaonic track is kept as-is
+        with wave.open(str(wav), "wb") as wf:
+            wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
+            wf.writeframes(music().tobytes())
     out = ROOT/"media/intro.mp4"
     proc = subprocess.Popen(
         ["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24",
-         "-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",str(wav),
+         "-s",f"{W}x{H}","-r",str(FPS),"-i","-","-stream_loop","-1","-i",str(wav),
          "-c:v","libx264","-pix_fmt","yuv420p","-crf","19","-preset","fast",
-         "-c:a","aac","-b:a","160k","-shortest",str(out)], stdin=subprocess.PIPE)
+         "-c:a","aac","-b:a","160k","-t",str(DUR),"-af","afade=t=out:st=57.5:d=2.5",str(out)], stdin=subprocess.PIPE)
     for i in range(FPS*DUR):
         proc.stdin.write(frame(i/FPS).tobytes())
     proc.stdin.close(); proc.wait()

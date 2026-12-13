@@ -122,3 +122,16 @@ def test_census_va_separate_concept():
         html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
         for m in ("censusBars","ليست ناتجاً محلياً للمحافظات","جدول 2-23","renderCensus"):
             assert m in html,(name,m)
+
+def test_cbe_debt_section():
+    db=D["debt"]; s=db["external_series"]
+    assert s[-1]["label"]=="يونيو 2026" and abs(s[-1]["total"]-166.75)<0.01
+    assert abs(s[-1]["long"]+s[-1]["short"]-s[-1]["total"])<0.02
+    assert abs(sum(v for _,v in db["external_borrower_jun2026"])-166.74)<0.02
+    assert db["projected_service"][0]["year"]==2026
+    assert abs(db["budget_sector"]["jun2026"]["domestic_gdp_pct"]-64.6)<0.01
+    for name in ("index.html","app/index.html"):
+        html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
+        for m in ("debtRange","debtPlay","extDebtBox","projServiceBox","instrBars",
+                   "البنك المركزي المصري","renderDebt","38.2%"):
+            assert m in html,(name,m)
