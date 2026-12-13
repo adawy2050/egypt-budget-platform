@@ -63,7 +63,7 @@ def test_linked_sections_data():
     assert len(D["investments_sector"])>=27
     assert D["gov_budget_chapters"]["Cairo"]["2017"]["interest"]>0
     html=(pathlib.Path(__file__).parent.parent/"index.html").read_text(encoding="utf-8")
-    for m in ("scatterBox","govDebtBars","instStack","actAllBars","28.3%"):
+    for m in ("invTrendBox","invTopBars","govDebtBars","instStack","actAllBars","28.3%"):
         assert m in html, m
     for bad in ("▶","⏸","٪"):
         assert bad not in html, bad
@@ -90,3 +90,10 @@ def test_real_governorate_map_and_polish():
                        "IBM Plex Sans Arabic","--font-head","bubble-layout"):
             assert marker in html,(name,marker)
         assert "موضعها التقريبي" not in html and "خريطة دوائر تقريبية" not in html
+
+def test_investment_values_over_time():
+    for name in ("index.html","app/index.html"):
+        html=(pathlib.Path(__file__).parent.parent/name).read_text(encoding="utf-8")
+        assert "scatterBox" not in html and "حصة المحافظة من الناتج الوطني مقابل" not in html
+        for m in ("invTrendBox","invTopBars","قيمة الاستثمار في المحافظات عبر السنين"):
+            assert m in html,(name,m)
