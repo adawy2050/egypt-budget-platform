@@ -30,11 +30,22 @@ def test_real_usd_formula_same_year_then_cpi():
     assert abs(egp/u["fx_egp_per_usd"]["2024"]-
                egp/u["fx_egp_per_usd"]["2024"]*u["us_cpi"]["2024"]/u["us_cpi"]["2024"])<1e-9
 def test_ui_currency_toggle_real_default():
-    html=(pathlib.Path(__file__).parent.parent/"app/index.html").read_text(encoding="utf-8")
-    assert html.count('class="currency"')==2
-    assert 'value="usd_real" selected' in html
-    assert 'value="usd_nominal"' in html and 'value="egp"' in html
-    assert "دولارات 2024 الثابتة" in html and "PA.NUS.FCRF" in html
+    root=pathlib.Path(__file__).parent.parent
+    for name in ("index.html","app/index.html"):
+        html=(root/name).read_text(encoding="utf-8")
+        assert 'data-cur="usd_real" class="on"' in html, name
+        assert 'data-cur="usd_nominal"' in html and 'data-cur="egp"' in html, name
+        assert "دولار حقيقي" in html and "PA.NUS.FCRF" in html, name
+        assert "FP.CPI.TOTL" in html, name
+
+def test_ui_data_rich_sections():
+    html=(pathlib.Path(__file__).parent.parent/"index.html").read_text(encoding="utf-8")
+    for marker in ("coreChips","mixYear","shareBox","gdpChips","govA","govB",
+                   "rankBars","actBars","dlCsv","كسر تصنيف 2005/06"):
+        assert marker in html, marker
+    # no external CDN / fonts: fully self-contained
+    assert "http://" not in html.replace("https://github.com","")
+    assert "cdn" not in html.lower()
 
 if __name__=="__main__":
     for n,f in list(globals().items()):
